@@ -38,6 +38,14 @@ fails on stale modules. Empty files are skipped (`fdt.lst` is empty and
 path itself was not exercised on the NAS (the test that tampers with a
 module was refused); it is the same command that fixed the box by hand.
 
+Reboot at 13:38 (Manoj, OMV UI): up keyboard-free from the Ultra Fit on
+6.12.118, md2 [UU], no failed units, all custom services up. Then, on
+"spare usb is plugged in. update it": Cruzer (…6472) re-cloned live per
+nas-debian/README (13.7/OMV 8.5.11 → 13.8/8.8.0-2, 4 min 16 s), modules by
+`grub-install --no-bootsector`, native core by `nas-grub-native /dev/sdd
+UUID`; both verified. The README's old last step (plain `grub-install`)
+would have left the spare needing a keyboard; fixed.
+
 ## 2026-11-27
 
 ### DXCA card: band in the collapsed header, alert source in the list (Vue v63)

@@ -127,7 +127,7 @@ running root the script now also checks every non-empty `*.mod`/`*.lst` in `/usr
 modules, never touches the boot sector). `--check` fails on stale modules too. `fdt.lst` is empty and
 `grub-install` doesn't copy it, so empty files are skipped. In `DISK UUID` mode (a spare) it only prints a
 note: mount the spare and run `grub-install --target=i386-pc --no-bootsector --boot-directory=MNT/boot DISK`.
-The spares' modules are from their last sync (Cruzer 2026-10-17), older than the Ultra Fit's.
+The Cruzer's modules were synced at its 2026-12-01 re-clone; the USB HDD spare's are still from 2026-10-17.
 **Spares:** the Cruzer (…6472) got the native core, the tool, the apt hook and the emptied
 `install_devices` at 14:12 (its system is the 09:22 sync; boot-sector backup `/root/cruzer-mbr-gap-20261017.img`
 on the Ultra Fit); not boot-tested since. Same fs UUID as the Ultra Fit, so never both in at boot. The USB HDD (WD
@@ -169,7 +169,8 @@ The spare is the SanDisk **Cruzer Fit** (serial …6472, kept in the drawer with
 It holds the original 2026-10-16 13:02 install: `sdX1` root plus an unused swap partition `sdX5`.
 Its root filesystem has the **same UUID** as the Ultra Fit's (`c6160f5b…`), so it can boot in its
 place, and the two must never be in at boot together. Re-clone it after any real change to the
-system. Last re-cloned 2026-10-16 22:11 (all of `nas-debian/`, `RESUME=none`).
+system. Last re-cloned **2026-12-01 13:45** (Debian 13.8, OMV 8.8.0-2, kernel 6.12.118, grub deb13u4,
+the module-syncing `nas-grub-native`; native core + modules verified; 4 min 16 s).
 
 Live, with no downtime, on the running NAS (plug the Cruzer in *after* boot):
 
@@ -182,7 +183,9 @@ sudo mount -o remount,bind,ro /mnt/rootsrc
 sudo mount /dev/sdd1 /mnt/spare
 sudo systemd-run --unit=spare-clone rsync -aHAXS --numeric-ids --delete --delete-excluded \
     "--exclude=/mnt/*" /mnt/rootsrc/ /mnt/spare/          # ~2.5 min; survives the ssh session
-sudo grub-install --target=i386-pc --boot-directory=/mnt/spare/boot /dev/sdd
+sudo grub-install --target=i386-pc --no-bootsector --boot-directory=/mnt/spare/boot /dev/sdd   # modules only
+sudo nas-grub-native /dev/sdd c6160f5b-8f8a-4ac1-af5e-f55ae8e98b1b    # keyboard-free core (never the stock one)
+sudo nas-grub-native --check /dev/sdd c6160f5b-8f8a-4ac1-af5e-f55ae8e98b1b
 sync; sudo umount /mnt/spare /mnt/rootsrc; sudo rmdir /mnt/spare /mnt/rootsrc
 ```
 
@@ -197,6 +200,8 @@ Then pull the Cruzer.
 - **Why `--make-private`:** `/` is a *shared* mount under systemd. Without it, mounting the spare
   also appears inside the bind (`/mnt/rootsrc/mnt/spare`), and rsync copies the spare into itself.
   That happened on 2026-10-16: 8.9 GB of junk before it was stopped.
+- **Why `--no-bootsector` + `nas-grub-native`** (2026-12-01): a plain `grub-install` writes the stock core,
+  which needs a USB keyboard to boot on this BIOS. Copy the modules only, then put the native core on.
 - **Why `systemd-run`:** a backgrounded `nohup` rsync was still killed by SIGHUP when the ssh session
   closed.
 - While the Cruzer is plugged in, `/dev/disk/by-uuid/c6160f5b…` points at whichever stick appeared
