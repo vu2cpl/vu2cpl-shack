@@ -14,17 +14,27 @@
 #
 #   nas-grub-native                 build for the running root (its disk + fs UUID); install if different
 #   nas-grub-native DISK UUID       same for another disk, e.g. a spare stick while it is plugged in
-#   nas-grub-native --check         exit 0 if the root disk already has the native core, 1 if not
+#   nas-grub-native --check         exit 0 if the root disk already has the native core AND /boot/grub's
+#                                   modules match the installed GRUB, 1 if not
 #
 # Run from apt (DPkg::Post-Invoke, /etc/apt/apt.conf.d/99nas-grub-native) so a grub-pc upgrade or a
 # grub-install can't silently put the stock (keyboard-needing) core back.
+#
+# Modules (2026-12-01): the core is built from /usr/lib/grub/i386-pc, but at boot it loads normal.mod etc.
+# from /boot/grub/i386-pc. With grub-pc/install_devices empty, a grub-pc upgrade never runs a real
+# grub-install, so /boot/grub keeps the OLD modules while this script puts in a NEW core: a version mismatch
+# that can stop at grub rescue ("symbol not found"). Found after the 2.12-9+deb13u2 -> u4 upgrade. So for the
+# running root this script also syncs the modules (grub-install --no-bootsector: copies them, never touches
+# the boot sector). For DISK UUID (a spare not mounted as /) it only warns: sync that disk's own /boot by hand.
 set -eu
 
 CHECK=0
+ROOTMODE=0
 [ "${1:-}" = "--check" ] && { CHECK=1; shift; }
 if [ $# -ge 2 ]; then
     DISK=$1; UUID=$2
 else
+    ROOTMODE=1
     SRC=$(findmnt -no SOURCE /)
     UUID=$(findmnt -no UUID /)
     DISK=/dev/$(lsblk -no PKNAME "$SRC")
@@ -36,6 +46,32 @@ fi
 mkdir -p /var/lib/nas-grub-native
 W=$(mktemp -d -p /var/lib/nas-grub-native)
 trap 'rm -rf "$W"' EXIT
+
+# Do /boot/grub/i386-pc's modules match the installed GRUB (the one the core is built from)?
+LIB=/usr/lib/grub/i386-pc
+mods_ok() {
+    for f in "$LIB"/*.mod "$LIB"/*.lst; do
+        [ -s "$f" ] || continue     # grub-install skips empty lists (fdt.lst on i386-pc)
+        cmp -s "$f" "/boot/grub/i386-pc/${f##*/}" || return 1
+    done
+}
+if [ $ROOTMODE -eq 1 ]; then
+    if ! mods_ok; then
+        [ $CHECK -eq 1 ] && { echo "nas-grub-native: /boot/grub/i386-pc modules do NOT match $LIB" >&2; exit 1; }
+        grub-install --target=i386-pc --no-bootsector "$DISK"
+        if mods_ok; then
+            echo "nas-grub-native: synced /boot/grub/i386-pc modules with $LIB"
+            logger -t nas-grub-native "synced /boot/grub/i386-pc modules with $LIB"
+        else
+            echo "nas-grub-native: module sync did not verify" >&2
+            logger -t nas-grub-native "module sync did not verify"
+            exit 1
+        fi
+    fi
+elif [ $CHECK -eq 0 ]; then
+    echo "nas-grub-native: note: $DISK's own /boot/grub modules are not synced by this script;" \
+         "mount it and run grub-install --target=i386-pc --no-bootsector --boot-directory=MNT/boot $DISK" >&2
+fi
 cat > "$W/early.cfg" <<EOF
 echo "nas: GRUB native USB boot (no BIOS disk), waiting 3 s for USB..."
 sleep 3

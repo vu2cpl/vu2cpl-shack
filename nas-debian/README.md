@@ -111,13 +111,23 @@ not tmpfs (`grub-bios-setup` resolves its device).
 
 ```bash
 sudo nas-grub-native                 # root disk: install if not already native
-sudo nas-grub-native --check         # exit 0 if native
+sudo nas-grub-native --check         # exit 0 if native AND /boot/grub modules match the installed GRUB
 sudo nas-grub-native DISK UUID       # e.g. the spare stick while plugged in after boot
 ```
 
 **Upgrades:** `grub-pc/install_devices` is empty (`install_devices_empty=true`) so grub-pc's postinst no longer
 writes the boot sector, and `DPkg::Post-Invoke` (`99nas-grub-native`) runs `nas-grub-native` after every
 dpkg run. Tested: stock `grub-install` → not native → `apt-get install --reinstall grub-pc` → native again.
+
+**Modules (since 2026-12-01):** with `install_devices` empty, a grub-pc *version* upgrade never runs a real
+`grub-install`, so `/boot/grub/i386-pc/` kept the old modules while the hook put in a core built from the new
+ones (found after 2.12-9+deb13u2 → u4; risk: `grub rescue` with "symbol not found" at the next boot). For the
+running root the script now also checks every non-empty `*.mod`/`*.lst` in `/usr/lib/grub/i386-pc/` against
+`/boot/grub/i386-pc/` and, if any differ, runs `grub-install --target=i386-pc --no-bootsector` (copies the
+modules, never touches the boot sector). `--check` fails on stale modules too. `fdt.lst` is empty and
+`grub-install` doesn't copy it, so empty files are skipped. In `DISK UUID` mode (a spare) it only prints a
+note: mount the spare and run `grub-install --target=i386-pc --no-bootsector --boot-directory=MNT/boot DISK`.
+The spares' modules are from their last sync (Cruzer 2026-10-17), older than the Ultra Fit's.
 **Spares:** the Cruzer (…6472) got the native core, the tool, the apt hook and the emptied
 `install_devices` at 14:12 (its system is the 09:22 sync; boot-sector backup `/root/cruzer-mbr-gap-20261017.img`
 on the Ultra Fit); not boot-tested since. Same fs UUID as the Ultra Fit, so never both in at boot. The USB HDD (WD

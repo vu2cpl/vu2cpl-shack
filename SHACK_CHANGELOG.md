@@ -8,6 +8,36 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ---
 
+## 2026-12-01
+
+### NAS: Debian + OMV 8.8.0-2 update, GRUB module sync added to `nas-grub-native`
+
+Manoj asked whether the 26 pending updates on the NAS were safe. They were
+Debian 13 point/security updates (openssl, glibc, sudo, rsync, grub-pc,
+mdadm, intel-microcode, ...) and OMV 8.7.0-1 → 8.8.0-2 (security fixes; SMB
+accounts are no longer created for users with an empty password, and
+`manoj`/`nasadmin` both have one, so HA's `Backups` share is unaffected).
+Manoj installed them from the OMV web UI. (Kernel 6.12.118, installed 2026-11-24, also
+runs from the next boot.)
+
+Before the reboot the GRUB check found a gap: the apt hook had put a new
+native-USB core (built from grub 2.12-9+deb13u4) on the stick, but
+`/boot/grub/i386-pc/` still held the deb13u2 modules from 2026-10-17,
+because with `grub-pc/install_devices` empty the upgrade never runs a real
+`grub-install`. New core + old modules can stop at `grub rescue`. Fixed by
+`grub-install --target=i386-pc --no-bootsector /dev/sdb` (modules copied,
+boot sector untouched, `--check` still native, all 276 modules match).
+
+`nas-debian/nas-grub-native` now does this itself for the running root:
+it compares every non-empty `*.mod`/`*.lst` with `/usr/lib/grub/i386-pc/`
+and runs `grub-install --no-bootsector` when any differ; `--check` also
+fails on stale modules. Empty files are skipped (`fdt.lst` is empty and
+`grub-install` doesn't copy it; the first deploy flagged it). Deployed to
+`/usr/local/sbin/` (old copy `/root/nas-grub-native.bak-20261201`);
+`--check` and a normal run both pass, the run a no-op. The stale-module
+path itself was not exercised on the NAS (the test that tampers with a
+module was refused); it is the same command that fixed the box by hand.
+
 ## 2026-11-27
 
 ### DXCA card: band in the collapsed header, alert source in the list (Vue v63)
