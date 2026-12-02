@@ -1,6 +1,11 @@
 # RX antenna switch: radio inputs — moved into the firmware
 
-**Status: plan, nothing built.** Open item #60 in HANDOVER.md.
+**Status: firmware part built (5.0.2-cpl.5, 2026-12-02); dashboard part not built.** Open item #60 in
+HANDOVER.md.
+
+The switch runs cpl.5 with Radio 1 = the FLEX-6600's own API (192.168.1.148, slice Active) and Radio 2 =
+UDP. It reads 28.074 MHz and sees each FT8 transmit. AUTO is still off (Manoj's switch). Still open in the
+firmware: the switch's own broker account, Kenwood TCP (RGO ONE bridge), rigctld, TCI.
 
 The first plan here (2026-11-23) had Node-RED choose a CAT source (FLEX · RGO ONE · AETHER) and send the
 frequency to the switch. **Manoj replaced it on 2026-12-02:** everything goes into the switch firmware.
@@ -25,6 +30,9 @@ Little, because the firmware does the work. Changing `flows.json` needs Manoj's 
 - **`/ui` panel and Vue `RxSwitchCard`:** a RADIO row in a fixed place under AUTO,
   `[R1 <name> <MHz>] [R2 <name> <MHz>]`. The followed radio is lit. A radio that is not live is greyed,
   with its link text as the tooltip, and stays clickable.
+- **Grey the port buttons on `txLock` as well as `ptt`.** Both dashboards grey them on `ptt` (the
+  switch's PTT input) only. Since cpl.5 the switch also refuses changes while a radio reports TX
+  (`txLock`), so during an FT8 transmit a click is refused and the dial stays put, without the greying.
 
 ## Facts behind the decision (checked 2026-12-02, read-only)
 
@@ -46,7 +54,8 @@ and the RGO ONE bridge's Kenwood port (TCP 4533) each needed a rule.
   only: → 192.168.1.148:4992, → 192.168.10.226:50001, → 192.168.30.191:4533. The vlan-setup repo
   records them.
 
-The Mac's 192.168.10.226 is a DHCP lease, not a reservation.
+The Mac's 192.168.10.226 was a DHCP lease when the rules were added; it is a UniFi reservation since the
+same day.
 
 The Flex power relay being on the IoT VLAN doesn't change this. The relay board gets its command from
 the MQTT broker over its own outgoing connection, and no packet goes to the radio.

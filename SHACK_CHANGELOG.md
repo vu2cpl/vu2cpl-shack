@@ -10,6 +10,30 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-02
 
+### RX antenna switch: firmware 5.0.2-cpl.5, Radio 1 / Radio 2 inputs (afternoon)
+
+Steps 1–3 of `vucg-antenna-switch/PLAN-RADIO-INPUTS.md`, flashed over OTA
+(`tools/ota.sh`, config backed up first), tag `v5.0.2-cpl.5`:
+
+- Two radio inputs, each with a protocol: UDP (N1MM `<RadioInfo>`, Radio #), MQTT
+  (own topic or `shack/rxswitch/set/freq/<n>`), or the FlexRadio's own API (TCP
+  4992, slice Active / TX / A–H).
+- AUTO follows one: R1 / R2 buttons on the switch's main page, Follow on its
+  Settings page, `/set-radio`, MQTT `shack/rxswitch/set/radio`; kept over reboots.
+- TX from either radio blocks switching, like the PTT input.
+- `state` gains `follow`, `txLock`, `radios[]`, `heap`, `heapMin` (576 bytes).
+
+The first boot kept the old behaviour (UDP #1 / #2). Then Radio 1 was set to the
+FLEX-6600 at `.148`: the switch read 28.074 MHz (`FLEX A`) and showed TX for an
+FT8 transmit period, through the UniFi rule added in the morning. Follow changes
+over MQTT and HTTP and across a reboot were checked. AUTO stayed off, so no relay
+moved. Free heap about 36 KB.
+
+Not yet: the switch's own broker account, Kenwood TCP / rigctld / TCI, and the
+dashboards' RADIO row. Both dashboards grey the port buttons on `ptt` only, not
+on the new `txLock`. The Mac's 192.168.10.226 became a UniFi reservation the same
+day, so the TCI rule and the mains-monitor OTA rule keep matching.
+
 ### RX antenna switch: radio inputs move into the firmware (plan only)
 
 Manoj tried AUTO on the RX switch and it did nothing: nothing sends it a
