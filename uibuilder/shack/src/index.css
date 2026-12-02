@@ -1457,7 +1457,11 @@ html, body {
 .rxsw-lb.is-band text { fill: var(--accent); }
 .rxsw-lb.is-pend text { fill: var(--amber); }
 .rxsw-dial.is-ok .rxsw-lb { cursor: pointer; }
-.rxsw-dial.is-ok .rxsw-lb:not(.is-cur):not(.is-pend):hover text { fill: var(--text); }
+.rxsw-dial.is-ok .rxsw-lb:not(.is-cur):not(.is-pend):not(.is-unused):hover text { fill: var(--text); }
+/* A port unticked "in use" on the switch's Settings page (firmware cpl.11): greyed, not clickable */
+.rxsw-lb.is-unused text { opacity: 0.35; text-decoration: line-through; }
+.rxsw-lb.is-unused line { opacity: 0.35; }
+.rxsw-dial.is-ok .rxsw-lb.is-unused { cursor: not-allowed; }
 .rxsw-knob  { fill: var(--surface-2); stroke: var(--border); }
 .rxsw-knob2 { fill: var(--border-2); stroke: var(--border); }
 .rxsw-ptr { transform-origin: 150px 112px; transition: transform 0.5s ease; }

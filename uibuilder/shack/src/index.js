@@ -12,7 +12,7 @@ const { createApp, ref, reactive, computed, watch, onMounted, onUnmounted } = Vu
 // load" from "code loaded but signal broken" without DevTools).
 // Bump this on every deploy that touches connection logic.
 // =====================================================================
-window.__shackBuild = 'v65 · 2026-12-02 RX switch: R1 / R2 radio row, TX lock';
+window.__shackBuild = 'v66 · 2026-12-02 RX switch: ports not in use greyed';
 
 // =====================================================================
 // Station hardware config — which cards appear on the dashboard.
@@ -3887,7 +3887,7 @@ const RxSwitchCard = {
         <template v-else>
           <svg class="rxsw-dial" :class="{ 'is-ok': usable }" viewBox="0 28 300 138" role="img" aria-label="RX antenna selector">
             <g v-for="l in labels" :key="l.i" class="rxsw-lb" :class="l.cls" @click="setPort(l.i + 1)">
-              <title>{{ why || (l.name + ' — port ' + (l.i + 1) + (l.cls === 'is-band' ? ', mapped to this band' : '')) }}</title>
+              <title>{{ l.cls === 'is-unused' ? l.tip : (why || l.tip) }}</title>
               <rect :x="l.hx" :y="l.ty - 15" width="70" height="20" fill="transparent" />
               <line :x1="l.x1" :y1="l.y1" :x2="l.x2" :y2="l.y2" stroke-width="2" />
               <text :x="l.tx" :y="l.ty" :text-anchor="l.anchor">{{ l.name }}</text>
@@ -3944,13 +3944,18 @@ const RxSwitchCard = {
     const act = computed(() => !data.state ? 0 : (data.state.test > -1 ? data.state.test : data.state.ant));
     const CX = 150, CY = 112;
     const angle = (i, n) => n < 2 ? 0 : -110 + i * 220 / (n - 1);
+    // Ports unticked "in use" on the switch's Settings page (firmware cpl.11, 0-based): greyed, not clickable
+    const unused = computed(() => (data.state && data.state.unused) || []);
     const labels = computed(() => {
       const n = names.value.length;
       return names.value.map((name, i) => {
         const a = angle(i, n) * Math.PI / 180, s = Math.sin(a), c = Math.cos(a), left = s < 0;
         const tx = CX + 72 * s, ty = CY - 72 * c + 4;
-        const cls = i === act.value ? 'is-cur' : (pend.value === i + 1 ? 'is-pend' : (band.value.includes(i) ? 'is-band' : ''));
-        return { i, name, cls, tx, ty, anchor: left ? 'end' : 'start', hx: left ? tx - 70 : tx,
+        const off = unused.value.includes(i);
+        const cls = i === act.value ? 'is-cur' : (off ? 'is-unused' : (pend.value === i + 1 ? 'is-pend' : (band.value.includes(i) ? 'is-band' : '')));
+        const tip = name + ' — port ' + (i + 1) + (off ? ': not in use (unticked on the switch\'s Settings page)'
+                    : (band.value.includes(i) ? ', mapped to this band' : ''));
+        return { i, name, cls, tip, tx, ty, anchor: left ? 'end' : 'start', hx: left ? tx - 70 : tx,
                  x1: CX + 56 * s, y1: CY - 56 * c, x2: CX + 64 * s, y2: CY - 64 * c };
       });
     });
@@ -4021,7 +4026,7 @@ const RxSwitchCard = {
       send({ radio: n });
     }
     function setPort(p) {
-      if (!usable.value || data.state.port === p) return;
+      if (!usable.value || data.state.port === p || unused.value.includes(p - 1)) return;
       pend.value = p;   // amber until the switch publishes its new state (well under 1 s)
       send({ port: p });
     }
