@@ -41,6 +41,23 @@ part: one `{radio}` branch in `RX switch set HTTP`, and a RADIO row on both
 dashboards. Nothing is built, and the flow change still needs Manoj's yes
 (critical rule #1).
 
+Manoj then decided:
+
+- TX from either radio blocks switching.
+- The switch gets its own broker account.
+- Claude adds the UniFi rules.
+
+The three rules were added through the UniFi integration API (HTTP 201 each).
+All are Allow, TCP, from the switch (192.168.30.133) only:
+
+- → Flex 192.168.1.148:4992
+- → the Mac's AetherSDR TCI 192.168.10.226:50001
+- → the RGO ONE bridge 192.168.30.191:4533
+
+The vlan-setup repo records them. The switch, Flex and bridge have fixed
+addresses in UniFi. The Mac's .226 is only a DHCP lease, so the TCI rule (and
+the older mains-monitor OTA rule) break if it changes.
+
 ## 2026-12-01
 
 ### NAS: Debian + OMV 8.8.0-2 update, GRUB module sync added to `nas-grub-native`

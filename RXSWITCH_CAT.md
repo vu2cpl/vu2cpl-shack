@@ -36,7 +36,17 @@ UniFi zone rules for the switch's VLAN:
 - Internal → IoT and Trusted → IoT: allowed.
 
 So UDP from a logging PC and MQTT work now. The Flex (TCP 4992), AetherSDR's TCI (TCP 50001 on the Mac)
-and the RGO ONE bridge's Kenwood port (TCP 4533) each need a rule.
+and the RGO ONE bridge's Kenwood port (TCP 4533) each needed a rule.
+
+**Decided the same day (Manoj):**
+
+- TX from either radio blocks switching.
+- The switch gets its own broker account.
+- Claude adds the UniFi rules. The three rules were added through the API, all TCP from 192.168.30.133
+  only: → 192.168.1.148:4992, → 192.168.10.226:50001, → 192.168.30.191:4533. The vlan-setup repo
+  records them.
+
+The Mac's 192.168.10.226 is a DHCP lease, not a reservation.
 
 The Flex power relay being on the IoT VLAN doesn't change this. The relay board gets its command from
 the MQTT broker over its own outgoing connection, and no packet goes to the radio.
