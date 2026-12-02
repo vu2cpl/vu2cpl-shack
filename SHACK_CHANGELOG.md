@@ -10,6 +10,39 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-02
 
+### RX antenna switch: TCI as a radio input, firmware cpl.10 (23:08)
+
+Manoj: "start tci". A radio input can now be a TCI server (Expert Electronics'
+Transceiver Control Interface), such as AetherSDR on the Mac (port 50001). That
+completes the six protocols planned for the switch.
+
+- The switch opens a WebSocket and reads what the server sends: the frequency of the
+  chosen receiver (`vfo:`, TRX 0/1 · VFO A/B) and TX (`trx:` / `tune:`).
+- It sends only WebSocket pings and pongs, never a TCI command. TCI's `start;` and
+  `stop;` would switch the radio on and off.
+- AetherSDR's stream was captured first, listening only, and the parser was tested
+  against it on the Mac.
+- On the switch, Radio 1 on TCI read 3.573 MHz and caught all five FT8 transmissions in
+  two minutes, each within 0.3 s of AetherSDR's own message. No link drops; 30–32 KB free.
+- Radio 1 is on TCI only for this test (it used the Flex's own API before); nothing is
+  decided about it.
+- No Node-RED change: both dashboards already name the `tci` protocol.
+- The TX hold stays as it is (Manoj). Radio TX and the PTT input both keep the antenna
+  until TX ends, so a band change during an FT8 transmission waits up to about 13 s.
+
+### RX antenna switch: rigctld tested on the switch (22:54)
+
+Manoj: "test rigctld", then "yes add the rule, use R1".
+
+- A temporary UniFi rule let the switch reach a Hamlib 4.7.2 rigctld on the Mac (dummy
+  radio, port 4532). Manoj set Radio 1 to rigctld.
+- AUTO followed it across 80, 40, 20 and 15 m, each within 0.5 s. At 145 MHz (no band) the
+  antenna stayed where it was.
+- TX blocked switching: a band change made during TX was applied 0.6 s after TX ended.
+- Stopping rigctld showed `connection lost` within 0.3 s; the link came back by itself
+  when rigctld returned.
+- The rule was deleted and rigctld stopped once Radio 1 moved to TCI (23:10).
+
 ### RX antenna switch: rigctld as a radio input, firmware cpl.9 (20:00)
 
 Manoj: "start on rigctld". A radio input can now be Hamlib's network rig daemon,
