@@ -200,8 +200,8 @@ knob whose pointer shows the antenna the switch reports, plus AUTO on/off and th
 radio feeds the switch. Since firmware cpl.5 (2026-12-02) the switch has two radio inputs, each with its own
 protocol (UDP `<RadioInfo>`, MQTT, or a FlexRadio's own API), and AUTO follows one of them; it reads the
 FLEX-6600 directly. Click a name to select it. A click goes to `POST /rxswitch/set` and from there to
-`shack/rxswitch/set/port` or `set/auto`, never retained. The port names (`RX ANT 1`–`8`) come from the
-switch's own settings page. The buttons grey out while the radio's PTT is keyed, because the switch keeps
+`shack/rxswitch/set/port` or `set/auto`, never retained. An R1 / R2 row under AUTO shows both radio inputs (name and MHz; the one AUTO follows is lit) and a click chooses which one AUTO follows (`set/radio`). The port names (`RX ANT 1`–`8`) come from the
+switch's own settings page. The buttons grey out while the radio's PTT is keyed or either radio reports TX, because the switch keeps
 its antenna then. Original firmware and web UI (VUCG WiFi Antenna Switch) by VU2PTT; the MQTT additions are
 by VU2CPL.
 

@@ -10,6 +10,32 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-02
 
+### RX antenna switch: R1 / R2 row and TX lock on both dashboards (late afternoon)
+
+Manoj: "yes, do the dashboard RADIO row". Vue v65 (`5a059af`, fix `34e1b9b`):
+
+- **`RX switch set HTTP`** takes `{radio: 1|2}` → `shack/rxswitch/set/radio`, not
+  retained; 409 if the switch firmware has no radio inputs (before cpl.5).
+- **D1 `RX Antenna Panel` and Vue `RxSwitchCard`:** a fixed R1 / R2 row under AUTO,
+  each button showing the radio's name and MHz. The radio AUTO follows is lit green,
+  a radio that is not live is dimmed (still clickable, link text in the tooltip),
+  a transmitting radio gets a red border and red MHz. Choosing a radio is allowed
+  during TX: it moves no relay by itself.
+- **The dial and AUTO grey on `txLock` as well as `ptt`**, with a "TX · locked" pill
+  whose tooltip names the radio. Before, a click during an FT8 transmit was refused
+  by the switch with nothing on screen.
+
+Three nodes changed (`RX switch set HTTP`, `RX Antenna Panel`, a comment in `RX switch
+state`); no new nodes, flows guard OK. The browser pane has no Node-RED login, so the
+cards were checked by rendering the real card code headless (Chrome) with the switch's
+live state plus TX, follow-R2, pre-cpl.5 and offline variants. That caught the Vue
+card's `setup()` not returning the new values (no row on `/shack`) and a "TX " prefix
+that squeezed the name; both fixed in `34e1b9b`. Not yet clicked live.
+
+Manoj had meanwhile turned AUTO on and set Radio 2 to the RGO ONE bridge over MQTT
+(`shack/rgo-spe-cat/rig`). It shows "no data": the switch logs in as `iot`, which may
+only write `shack/rgo-spe-cat/#`. The switch's own broker account (#60) fixes that.
+
 ### RX antenna switch: firmware 5.0.2-cpl.5, Radio 1 / Radio 2 inputs (afternoon)
 
 Steps 1–3 of `vucg-antenna-switch/PLAN-RADIO-INPUTS.md`, flashed over OTA

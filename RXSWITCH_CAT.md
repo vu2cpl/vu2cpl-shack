@@ -1,10 +1,10 @@
 # RX antenna switch: radio inputs — moved into the firmware
 
-**Status: firmware part built (5.0.2-cpl.5, 2026-12-02); dashboard part not built.** Open item #60 in
+**Status: firmware part built (5.0.2-cpl.5, 2026-12-02); dashboard part built the same day (Vue v65).** Open item #60 in
 HANDOVER.md.
 
 The switch runs cpl.5 with Radio 1 = the FLEX-6600's own API (192.168.1.148, slice Active) and Radio 2 =
-UDP. It reads 28.074 MHz and sees each FT8 transmit. AUTO is still off (Manoj's switch). Still open in the
+UDP. It reads 28.074 MHz and sees each FT8 transmit. Manoj turned AUTO on and set Radio 2 to the RGO ONE over MQTT the same afternoon. Still open in the
 firmware: the switch's own broker account, Kenwood TCP (RGO ONE bridge), rigctld, TCI.
 
 The first plan here (2026-11-23) had Node-RED choose a CAT source (FLEX · RGO ONE · AETHER) and send the
@@ -20,9 +20,9 @@ The full plan is in the firmware repo:
 [`vu2cpl/vucg-antenna-switch` → `PLAN-RADIO-INPUTS.md`](https://github.com/vu2cpl/vucg-antenna-switch/blob/main/PLAN-RADIO-INPUTS.md)
 (private).
 
-## What changes in this repo
+## What changed in this repo (built 2026-12-02, Manoj's yes; `5a059af`, `34e1b9b`)
 
-Little, because the firmware does the work. Changing `flows.json` needs Manoj's yes (critical rule #1).
+Little, because the firmware does the work.
 
 - **`RX switch state`:** no change. It already passes the switch's whole state, so the new `follow`
   and `radios` fields reach both dashboards.
