@@ -10,6 +10,25 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-02
 
+### RX antenna switch: firmware cpl.8 after it ran out of memory (evening)
+
+Manoj set Radio 2 to Kenwood at 17:41. Within two minutes the switch's free memory
+went from 34 KB to 9 KB, MQTT broke, and then its web page and ping stopped.
+
+- **Cause.** The RGO ONE bridge has 3 client slots and never drops an idle client,
+  so each switch reboot with Radio 2 on Kenwood left a dead connection holding one.
+  With all 3 held, new links were closed at once or never answered, and the switch
+  kept writing `IF;` into them and closing them in a way that left the data in memory.
+- **cpl.8**, flashed over USB (Manoj plugged the switch into the Mac): a dropped
+  link is reset, which frees it at once and frees the host's slot; one `IF;` in flight;
+  back-off up to 60 s for links that bring nothing; no new connection below 12 KB
+  free; both links reset before a planned restart.
+- After the flash: both radios live, 33–35 KB free. Radio 2 is on MQTT, as Manoj
+  saved it. The bridge's dead slots had cleared by themselves.
+
+Not yet: Kenwood tested on cpl.8, and an idle-client timeout in the RGO bridge
+(`rgo-spe-cat`).
+
 ### RX antenna switch: firmware cpl.6 / cpl.7, Kenwood CAT over TCP (evening)
 
 Manoj: "start on kenwood tcp" (step 5 of the radio-inputs plan, HANDOVER #60).
