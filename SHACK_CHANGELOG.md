@@ -28,7 +28,8 @@ way to mark a port with nothing connected, so it is greyed out and NEXT skips it
   struck through and ignore a click on it; `RX switch set HTTP` refuses it with 409.
 - Checked with headless renders of the real page code and a node test of the set
   function. Flashed OTA 23:29: cpl.11, both radios reconnected, 34.3 KB free.
-- All 8 ports are still in use on the switch; nothing has been unticked yet.
+- Manoj then unticked RX ANT 7 and 8. A select of RX ANT 7 was refused (409) with the
+  antenna and AUTO unchanged, and he confirmed it works as intended.
 
 Repos: `vu2cpl/vucg-antenna-switch` `83f66a8` (tag `v5.0.2-cpl.11`), vu2cpl-shack `9d3aaae`.
 
