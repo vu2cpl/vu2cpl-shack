@@ -198,8 +198,8 @@ The flow tab *RX Antenna Switch* shows it on both dashboards (D1 group **RX Ante
 Vue card **📡 RX Antenna**) as a rotary dial like the switch's own page: the port names on an arc around a
 knob whose pointer shows the antenna the switch reports, plus AUTO on/off and the radio's frequency when a
 radio feeds the switch. Since firmware cpl.5 (2026-12-02) the switch has two radio inputs, each with its own
-protocol (UDP `<RadioInfo>`, MQTT, a FlexRadio's own API, or since cpl.6 a Kenwood CAT server over TCP such as
-the RGO ONE bridge), and AUTO follows one of them; it reads the
+protocol (UDP `<RadioInfo>`, MQTT, a FlexRadio's own API, since cpl.6 a Kenwood CAT server over TCP such as
+the RGO ONE bridge, or since cpl.9 Hamlib's rigctld), and AUTO follows one of them; it reads the
 FLEX-6600 directly. Click a name to select it. A click goes to `POST /rxswitch/set` and from there to
 `shack/rxswitch/set/port` or `set/auto`, never retained. An R1 / R2 row under AUTO shows both radio inputs (name and MHz; the one AUTO follows is lit) and a click chooses which one AUTO follows (`set/radio`). The port names (`RX ANT 1`–`8`) come from the
 switch's own settings page. The buttons grey out while the radio's PTT is keyed or either radio reports TX, because the switch keeps
