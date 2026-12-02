@@ -8,6 +8,39 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ---
 
+## 2026-12-02
+
+### RX antenna switch: radio inputs move into the firmware (plan only)
+
+Manoj tried AUTO on the RX switch and it did nothing: nothing sends it a
+frequency. The 2026-11-23 plan (`RXSWITCH_CAT.md`) had Node-RED choose a source
+(FLEX · RGO ONE · AETHER) and send it on `set/freq`. Manoj rejected that as too
+specific to this shack. The new direction is all in the switch firmware:
+
+- Radio 1 and Radio 2 slots, each with its own protocol (UDP, MQTT, FlexRadio,
+  TCI, rigctld, Kenwood TCP).
+- The followed slot is chosen on the switch's pages and on both dashboards.
+- Narrow UniFi rules let the switch connect to its sources.
+
+Read-only check of the UniFi zone rules the same day:
+
+- The switch's IoT VLAN may start connections only to MQTT on .169, NTP on .158
+  and the Kindle → HA rule.
+- IoT → Trusted is closed except the mains-monitor OTA rule, and IoT → IoT is
+  blocked.
+- Internal → IoT and Trusted → IoT are open.
+
+So UDP from a logging PC and MQTT work now. The Flex (TCP 4992), AetherSDR's
+TCI on the Mac (TCP 50001) and the RGO ONE bridge (TCP 4533) each need a rule.
+The Flex power relay on the IoT VLAN is no exception: it takes its command from
+the broker over its own connection, not from the radio.
+
+The plan is in the firmware repo, `vucg-antenna-switch/PLAN-RADIO-INPUTS.md`.
+`RXSWITCH_CAT.md` now points to it and lists the small Node-RED and dashboard
+part: one `{radio}` branch in `RX switch set HTTP`, and a RADIO row on both
+dashboards. Nothing is built, and the flow change still needs Manoj's yes
+(critical rule #1).
+
 ## 2026-12-01
 
 ### NAS: Debian + OMV 8.8.0-2 update, GRUB module sync added to `nas-grub-native`
