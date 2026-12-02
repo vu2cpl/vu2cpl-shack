@@ -3993,7 +3993,7 @@ const RxSwitchCard = {
         return {
           n, cls, tip,
           name: r ? r.name : '—',
-          freq: r && r.live && r.freq > 0 ? (r.tx ? 'TX ' : '') + Number(r.freq).toFixed(3) : '—',
+          freq: r && r.live && r.freq > 0 ? Number(r.freq).toFixed(3) : '—',
           disabled: !reach.value || !r,
         };
       });
@@ -4040,7 +4040,8 @@ const RxSwitchCard = {
       timer = setInterval(() => { now.value = Date.now() / 1000; }, 5000);
     });
     onUnmounted(() => { if (timer) clearInterval(timer); });
-    return { expanded, st, stale, offline, names, labels, ptrAngle, knum, why, usable, autoTip, radio, updated, fw, pend, setPort, setAuto };
+    return { expanded, st, stale, offline, names, labels, ptrAngle, knum, why, usable, autoTip, radio, updated, fw, pend,
+             lockTip, radioBtns, setPort, setAuto, setRadio };
   }
 };
 
