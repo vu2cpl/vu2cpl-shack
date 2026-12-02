@@ -10,6 +10,14 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-02
 
+### RX antenna switch: Kenwood works on cpl.8 (19:47)
+
+Manoj set Radio 2 back to Kenwood CAT (the RGO ONE bridge, port 4533), now that
+both fixes are in. Watched for 5 minutes: the link stayed connected, the switch kept
+33 KB free (lowest 29 KB), and Radio 2 followed his tuning from 14.215 to 7.150 MHz
+live. AUTO moved the antenna from RX ANT 6 to RX ANT 4, and the switch saw his one
+transmission. The bridge counted one CAT client, the switch. Radio 2 stays on Kenwood.
+
 ### RX antenna switch: firmware cpl.8 after it ran out of memory (evening)
 
 Manoj set Radio 2 to Kenwood at 17:41. Within two minutes the switch's free memory
