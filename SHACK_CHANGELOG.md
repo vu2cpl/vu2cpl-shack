@@ -24,8 +24,8 @@ completes the six protocols planned for the switch.
   against it on the Mac.
 - On the switch, Radio 1 on TCI read 3.573 MHz and caught all five FT8 transmissions in
   two minutes, each within 0.3 s of AetherSDR's own message. No link drops; 30–32 KB free.
-- Radio 1 is on TCI only for this test (it used the Flex's own API before); nothing is
-  decided about it.
+- Radio 1 was on TCI only for this test. Manoj put it back on the Flex's own API at
+  about 23:16 and rebooted the switch; Radio 1 reconnected at once (3.573 MHz).
 - No Node-RED change: both dashboards already name the `tci` protocol.
 - The TX hold stays as it is (Manoj). Radio TX and the PTT input both keep the antenna
   until TX ends, so a band change during an FT8 transmission waits up to about 13 s.
