@@ -10,6 +10,29 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-02
 
+### RX antenna switch: own broker account, Radio 2 = RGO ONE live (evening)
+
+Manoj had set Radio 2 to MQTT (`RGO1`), and it showed "no data": the switch logged
+in as `iot`, which may only write `shack/rgo-spe-cat/#`, and Radio 2's Topic was
+still empty. Per the morning's decision the switch got its own account:
+
+- **aclfile:** new block `user rxswitch`: write `shack/rxswitch/state` + `status`,
+  read `shack/rxswitch/set/#`, `shack/rgo-spe-cat/rig`, `shack/rgo-spe-cat/status`.
+- **Password:** made by a one-liner Manoj ran on the Mac. It generates 24 random
+  letters and digits, pipes them into `mosquitto_passwd` on the Pi (so the password is
+  never on a command line or in the `sudo` log) and puts them on the clipboard. It was
+  never printed. Manoj entered it on the switch's MQTT row.
+- **Radio 2** on the switch: Topic `shack/rgo-spe-cat/rig`, Status topic
+  `shack/rgo-spe-cat/status`, Timeout 90 s (the bridge heartbeats every 30 s).
+
+Verified: broker log `u'rxswitch'`; R2 `receiving`, 7.150 MHz; the switch's retained
+state and status published under the new account; no denials. AUTO was following R2,
+so it took RX ANT 4 for 40 m. Then the three switch lines under `iot` were removed, so
+the other `iot` devices can no longer command the switch. Both radios stayed live after
+the reload. Backups `aclfile.bak-20261202-165544` (before the new block) and
+`aclfile.bak-20261202-172022` (before the removal). `mosquitto_passwd` warns that
+`passwd` isn't root-owned; that's expected here (MQTT_AUTH.md).
+
 ### RX antenna switch: R1 / R2 row and TX lock on both dashboards (late afternoon)
 
 Manoj: "yes, do the dashboard RADIO row". Vue v65 (`5a059af`, fix `34e1b9b`):

@@ -4,8 +4,9 @@
 HANDOVER.md.
 
 The switch runs cpl.5 with Radio 1 = the FLEX-6600's own API (192.168.1.148, slice Active) and Radio 2 =
-UDP. It reads 28.074 MHz and sees each FT8 transmit. Manoj turned AUTO on and set Radio 2 to the RGO ONE over MQTT the same afternoon. Still open in the
-firmware: the switch's own broker account, Kenwood TCP (RGO ONE bridge), rigctld, TCI.
+UDP. It reads 28.074 MHz and sees each FT8 transmit. Manoj turned AUTO on and set Radio 2 to the RGO ONE over MQTT the same afternoon. Since the same evening the switch has its own broker
+account `rxswitch`, and Radio 2 reads the RGO ONE bridge over MQTT. Still open in the firmware: Kenwood TCP,
+rigctld, TCI.
 
 The first plan here (2026-11-23) had Node-RED choose a CAT source (FLEX · RGO ONE · AETHER) and send the
 frequency to the switch. **Manoj replaced it on 2026-12-02:** everything goes into the switch firmware.
