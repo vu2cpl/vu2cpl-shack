@@ -10,6 +10,28 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-02
 
+### RX antenna switch: UDP port per radio and an "in use" tick per port, firmware cpl.11 (23:29)
+
+Manoj asked why the UDP port and timeout sat at the top of the switch's Settings page
+when each radio has its own block, and asked to move them there. He also asked for a
+way to mark a port with nothing connected, so it is greyed out and NEXT skips it.
+
+- He saw renders of the pages before anything was built ("show me first"). He chose a
+  tick beside each port name over a separate column, and ticked = **in use**.
+- UDP: each radio block shows Port (empty = 12060) and Timeout when the radio is on
+  UDP. Radios on the same port share one listener and Radio # tells them apart; on
+  different ports the switch opens a second listener; with no UDP radio, none.
+- An unticked port is greyed on the switch's main page, never picked by AUTO, skipped by
+  NEXT, refused as a selection (`/set-antenna` 409, MQTT ignored) and listed as `unused`
+  in the state. Its band ticks are kept but ignored. The relay test still steps every relay.
+- Dashboards (Vue v66, Manoj: "dashboards too"): both dials draw such a port faint and
+  struck through and ignore a click on it; `RX switch set HTTP` refuses it with 409.
+- Checked with headless renders of the real page code and a node test of the set
+  function. Flashed OTA 23:29: cpl.11, both radios reconnected, 34.3 KB free.
+- All 8 ports are still in use on the switch; nothing has been unticked yet.
+
+Repos: `vu2cpl/vucg-antenna-switch` `83f66a8` (tag `v5.0.2-cpl.11`), vu2cpl-shack `9d3aaae`.
+
 ### RX antenna switch: TCI as a radio input, firmware cpl.10 (23:08)
 
 Manoj: "start tci". A radio input can now be a TCI server (Expert Electronics'
