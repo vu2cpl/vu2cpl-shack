@@ -10,6 +10,14 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-02
 
+### RX antenna switch: Radio 1 (Flex) back; firmware cpl.13 makes the Flex subscribe reliable (23:49)
+
+The switch was rebooted at 23:47 and Radio 1 came back at once. cpl.13 then changes how the switch
+starts its FlexRadio link: it used to send its two subscriptions (slice, TX) the moment the TCP
+connection opened. Now it waits for the radio's `H` (handle) line, checks the radio's reply to each
+subscription, sends them again after 5 s, and after 3 tries drops the link and reconnects. Flashed OTA
+23:49: Radio 1 connected at once and saw a FT8 TX period. Switch repo `4efad05` (tag `v5.0.2-cpl.13`).
+
 ### RX antenna switch: help pages brought up to date, firmware cpl.12 (23:40)
 
 Manoj asked "help and docs updated?". The repo docs were; the switch's own HELP pages were not. The main
@@ -18,7 +26,7 @@ about ports not in use, and its lock and JSON-field lines were out of date. The 
 `unused` and how `set/port` treats a port not in use. cpl.12 fixes the text only (the version bump makes
 Safari load the new page files). Flashed OTA 23:40.
 
-**Open:** after the flash Radio 1 (FlexRadio) shows "connected, no slice" and sees no TX, so AUTO is not
+**Fixed at 23:47–23:49 (entry above):** after the flash Radio 1 (FlexRadio) showed "connected, no slice" and saw no TX, so AUTO was not
 following the Flex. The radio is fine: a direct API connection from the Mac got slice A on 7.074 at once.
 The switch's link answers pings, so its slice subscription at connect was most likely lost. Radio 2
 (Kenwood) reconnected normally. Repos: `vu2cpl/vucg-antenna-switch` `38358e3` (tag `v5.0.2-cpl.12`).

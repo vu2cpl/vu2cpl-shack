@@ -1,6 +1,6 @@
 # RX antenna switch: radio inputs — moved into the firmware
 
-**Status: built and tested (2026-12-02).** Firmware: 5.0.2-cpl.5, Kenwood CAT over TCP in cpl.6, rigctld in cpl.9, TCI in cpl.10; all six protocols tested on the switch. It runs cpl.12 since 23:40 (cpl.11: UDP port and timeout per radio, an "in use" tick per port; cpl.12: help text). Dashboard part built the same day (Vue v65). Open item #60 in
+**Status: built and tested (2026-12-02).** Firmware: 5.0.2-cpl.5, Kenwood CAT over TCP in cpl.6, rigctld in cpl.9, TCI in cpl.10; all six protocols tested on the switch. It runs cpl.13 since 23:49 (cpl.11: UDP port and timeout per radio, an "in use" tick per port; cpl.12: help text; cpl.13: the FlexRadio link subscribes after the radio's H line and checks the replies). Dashboard part built the same day (Vue v65). Open item #60 in
 HANDOVER.md.
 
 The switch runs cpl.5 with Radio 1 = the FLEX-6600's own API (192.168.1.148, slice Active) and Radio 2 =
