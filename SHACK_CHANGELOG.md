@@ -26,8 +26,14 @@ went from 34 KB to 9 KB, MQTT broke, and then its web page and ping stopped.
 - After the flash: both radios live, 33–35 KB free. Radio 2 is on MQTT, as Manoj
   saved it. The bridge's dead slots had cleared by themselves.
 
-Not yet: Kenwood tested on cpl.8, and an idle-client timeout in the RGO bridge
-(`rgo-spe-cat`).
+**RGO bridge fixed the same evening** (`rgo-spe-cat` `99c76a2`, flashed over Wi-Fi on
+Manoj's OK): every CAT client gets TCP keepalive, so a client that vanishes without
+closing frees its slot within about 25 s. A fixed idle timeout was not used, because a
+quiet `rigctld` or the client holding PTT must not be cut off. Tested: a client on the
+Pi, blocked by a temporary nftables table, lost its slot within 30 s; a Mac client quiet
+for 70 s kept its slot. The bridge's heartbeat now carries `cat_clients`.
+
+Not yet: Kenwood tested on cpl.8.
 
 ### RX antenna switch: firmware cpl.6 / cpl.7, Kenwood CAT over TCP (evening)
 
