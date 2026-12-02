@@ -10,6 +10,27 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-02
 
+### RX antenna switch: firmware cpl.6 / cpl.7, Kenwood CAT over TCP (evening)
+
+Manoj: "start on kenwood tcp" (step 5 of the radio-inputs plan, HANDOVER #60).
+Firmware only, in `vu2cpl/vucg-antenna-switch`; no flow change.
+
+- **cpl.6:** a radio input can be a Kenwood CAT server on TCP. Settings: IP address
+  and Port (empty = 4533, the RGO ONE bridge's TS-480 port). The switch sends `IF;`
+  every 0.5 s; one reply gives the frequency and the TX flag. `?;` means the server
+  has no radio. No reply for 3 s makes the radio not live; 10 s of silence drops the
+  link and it reconnects. The RGO bridge takes 3 TCP clients and closes a 4th at once;
+  the switch then shows `closed by host (no free slot?)`.
+- **Test:** Radio 2 on the bridge (`192.168.30.191:4533`) read 7.150 MHz, live on
+  15 of 15 polls over 30 s; AUTO kept RX ANT 4. Tuning and TX through this path are
+  not yet checked at the radio.
+- **cpl.7:** the switch keeps its page files in the browser cache for 7 days, and
+  cpl.6 changed the Settings script but kept `grid.js?v=4`. Safari went on showing the
+  cpl.5 page with no Kenwood, and Manoj's save from it put Radio 2 back on MQTT. The
+  pages now ask for their files with `?v=<firmware version>`, so every build loads.
+
+Radio 2 is on MQTT, as Manoj left it. Still open in #60: rigctld, TCI.
+
 ### RX antenna switch: own broker account, Radio 2 = RGO ONE live (evening)
 
 Manoj had set Radio 2 to MQTT (`RGO1`), and it showed "no data": the switch logged

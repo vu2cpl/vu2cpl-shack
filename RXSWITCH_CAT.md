@@ -1,12 +1,12 @@
 # RX antenna switch: radio inputs — moved into the firmware
 
-**Status: firmware part built (5.0.2-cpl.5, 2026-12-02); dashboard part built the same day (Vue v65).** Open item #60 in
+**Status: firmware part built (5.0.2-cpl.5, 2026-12-02; Kenwood CAT over TCP in cpl.6, runs cpl.7); dashboard part built the same day (Vue v65).** Open item #60 in
 HANDOVER.md.
 
 The switch runs cpl.5 with Radio 1 = the FLEX-6600's own API (192.168.1.148, slice Active) and Radio 2 =
 UDP. It reads 28.074 MHz and sees each FT8 transmit. Manoj turned AUTO on and set Radio 2 to the RGO ONE over MQTT the same afternoon. Since the same evening the switch has its own broker
-account `rxswitch`, and Radio 2 reads the RGO ONE bridge over MQTT. Still open in the firmware: Kenwood TCP,
-rigctld, TCI.
+account `rxswitch`, and Radio 2 reads the RGO ONE bridge over MQTT. Kenwood CAT over TCP was added the same
+evening (cpl.6) and read the bridge's port 4533. Still open in the firmware: rigctld, TCI.
 
 The first plan here (2026-11-23) had Node-RED choose a CAT source (FLEX · RGO ONE · AETHER) and send the
 frequency to the switch. **Manoj replaced it on 2026-12-02:** everything goes into the switch firmware.
