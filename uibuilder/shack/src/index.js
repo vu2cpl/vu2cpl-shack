@@ -12,7 +12,7 @@ const { createApp, ref, reactive, computed, watch, onMounted, onUnmounted } = Vu
 // load" from "code loaded but signal broken" without DevTools).
 // Bump this on every deploy that touches connection logic.
 // =====================================================================
-window.__shackBuild = 'v64 · 2026-11-27 DXCA: collapsed-line spacing';
+window.__shackBuild = 'v65 · 2026-12-02 RX switch: R1 / R2 radio row, TX lock';
 
 // =====================================================================
 // Station hardware config — which cards appear on the dashboard.
@@ -3856,10 +3856,14 @@ const OutletsCard = {
 //   { state, ts, online, fw, ip }, state = the switch's retained shack/rxswitch/state
 //   (ant 0-based, port 1-based, antName, numAntennas, antennas[], auto, hb, freq, app,
 //   ptt, test, validAnts[], rssi, host); ts = when Node-RED got it (s); online from /status.
-// Commands: POST /rxswitch/set { port: 1..n } or { auto: bool }. No confirm: the switch is
-// receive-only. Port names come from the switch's own settings page.
+// Commands: POST /rxswitch/set { port: 1..n }, { auto: bool } or { radio: 1|2 }. No confirm:
+// the switch is receive-only. Port names come from the switch's own settings page.
 // v61: rotary dial like the switch's own "Rotary" page (VU2PTT) — names on a 220° arc, the
 // pointer turns to the antenna the switch reports (not to the click), click a name to select.
+// v65: R1 / R2 row under AUTO (firmware cpl.5: state.follow, state.radios[], state.txLock).
+// The lit button is the radio AUTO follows; a radio that is not live is greyed but still
+// clickable. A radio reporting TX locks the switch like its PTT input, so the dial and AUTO
+// grey on txLock too. Choosing a radio is allowed during TX (it moves no relay by itself).
 const RxSwitchCard = {
   template: `
     <div class="card" :style="{opacity: (stale || offline) ? 0.55 : 1}">
@@ -3873,7 +3877,8 @@ const RxSwitchCard = {
             <span v-if="offline" style="color:var(--red);font-weight:600">offline</span>
             <span v-else-if="stale" style="color:var(--red);font-weight:600">stale</span>
             <span v-if="st.ptt" style="color:var(--red);font-weight:600">PTT</span>
-            <span v-if="st.auto && !st.ptt" style="color:var(--accent);font-weight:600">AUTO</span>
+            <span v-else-if="st.txLock" style="color:var(--red);font-weight:600">TX</span>
+            <span v-if="st.auto && !st.ptt && !st.txLock" style="color:var(--accent);font-weight:600">AUTO</span>
           </template>
         </span>
       </div>
@@ -3898,8 +3903,13 @@ const RxSwitchCard = {
             <button class="btn" :class="st.auto ? 'btn--green' : 'btn--ghost'" :disabled="!usable"
                     :title="autoTip" @click.stop="setAuto">AUTO {{ st.auto ? 'ON' : 'OFF' }}</button>
             <span class="rxsw-radio">{{ radio }}</span>
-            <span v-if="st.ptt" class="rxsw-ptt"
-                  title="The radio is transmitting: the switch keeps its antenna until PTT drops">PTT · locked</span>
+            <span v-if="st.ptt || st.txLock" class="rxsw-ptt" :title="lockTip">{{ st.ptt ? 'PTT' : 'TX' }} · locked</span>
+          </div>
+          <div class="rxsw-radios">
+            <button v-for="r in radioBtns" :key="r.n" class="btn rxsw-rd" :class="r.cls" :disabled="r.disabled"
+                    :title="r.tip" @click.stop="setRadio(r.n)">
+              <span class="rxsw-rd-n">R{{ r.n }}</span><span class="rxsw-rd-nm">{{ r.name }}</span><span class="rxsw-rd-f">{{ r.freq }}</span>
+            </button>
           </div>
           <div class="rxsw-ft">
             updated {{ updated }} · {{ st.host }}<template v-if="fw"> · fw {{ fw }}</template>
@@ -3913,6 +3923,7 @@ const RxSwitchCard = {
     const data = reactive({ state: null, ts: 0, online: null, fw: '' });
     const now = ref(Date.now() / 1000);
     const pend = ref(null);
+    const pendR = ref(null);
     let timer = null;
     let init = true;
     try { init = localStorage.getItem('rxswOpen') !== '0'; } catch (e) {}
@@ -3951,16 +3962,49 @@ const RxSwitchCard = {
       if (offline.value) return 'The switch is offline';
       if (stale.value) return 'No state from the switch for over 3 min';
       if (s.ptt) return 'PTT is keyed: the switch keeps its antenna';
+      if (s.txLock) return (txNames.value || 'A radio') + ' transmitting: the switch keeps its antenna';
       if (s.test !== -1) return 'Relay test running';
       return '';
     });
     const usable = computed(() => !why.value);
+    // The switch can take a command (radio choice is fine during TX / PTT / a relay test)
+    const reach = computed(() => !!data.state && !offline.value && !stale.value);
+    const PROTO = { none: 'off', udp: 'UDP', mqtt: 'MQTT', flex: 'FlexRadio', tci: 'TCI', rigctld: 'rigctld', kenwood: 'Kenwood' };
+    const txNames = computed(() => ((data.state && data.state.radios) || []).filter(r => r.tx).map(r => `R${r.n} ${r.name}`).join(', '));
+    const lockTip = computed(() => {
+      const s = data.state;
+      if (!s) return '';
+      return s.ptt ? 'The PTT input is keyed: the switch keeps its antenna until PTT drops'
+                   : (txNames.value || 'A radio') + ' transmitting: the switch keeps its antenna until TX ends';
+    });
+    const radioBtns = computed(() => {
+      const s = data.state;
+      const rads = s && Array.isArray(s.radios) ? s.radios : null;
+      return [1, 2].map(n => {
+        const r = rads ? rads.find(x => x.n === n) : null;
+        const on = !!s && s.follow === n;
+        const cls = [on ? 'btn--green' : (pendR.value === n ? 'btn--amber' : 'btn--ghost')];
+        if (r && !r.live) cls.push('is-dead');
+        if (r && r.tx) cls.push('is-tx');
+        const tip = !rads ? 'The switch firmware has no radio inputs (needs cpl.5)'
+          : (!reach.value ? why.value
+          : `Radio ${n}: ` + (r ? `${r.name} · ${PROTO[r.proto] || r.proto} · ${r.link}${r.tx ? ' · transmitting' : ''}` : 'not set')
+            + (on ? '\nAUTO follows this radio' : '\nClick to make AUTO follow this radio'));
+        return {
+          n, cls, tip,
+          name: r ? r.name : '—',
+          freq: r && r.live && r.freq > 0 ? (r.tx ? 'TX ' : '') + Number(r.freq).toFixed(3) : '—',
+          disabled: !reach.value || !r,
+        };
+      });
+    });
     const autoTip = computed(() => why.value || "AUTO picks the antenna for the radio's band. Picking an antenna not mapped to the band turns AUTO off.");
     const radio = computed(() => {
       const s = data.state;
       if (!s) return '';
       if (s.test !== -1) return 'relay test running';
-      return s.hb ? `${s.app} · ${Number(s.freq).toFixed(3)} MHz` : 'no radio data (AUTO waits for the radio)';
+      return s.hb ? `${s.app} · ${Number(s.freq).toFixed(3)} MHz`
+                  : (s.follow ? `no data from R${s.follow} (AUTO waits)` : 'no radio data (AUTO waits for the radio)');
     });
     const updated = computed(() => data.ts ? new Date(data.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—');
     const fw = computed(() => data.fw);
@@ -3968,7 +4012,13 @@ const RxSwitchCard = {
     function send(body) {
       fetch('/rxswitch/set', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(r => { if (!r.ok) return r.json().then(j => { throw new Error(j.error || ('HTTP ' + r.status)); }); })
-        .catch(e => { pend.value = null; alert('RX antenna switch: ' + e.message); });
+        .catch(e => { pend.value = null; pendR.value = null; alert('RX antenna switch: ' + e.message); });
+    }
+    function setRadio(n) {
+      const s = data.state;
+      if (!reach.value || !s || !Array.isArray(s.radios) || s.follow === n) return;
+      pendR.value = n;   // amber until the switch publishes the new follow
+      send({ radio: n });
     }
     function setPort(p) {
       if (!usable.value || data.state.port === p) return;
@@ -3984,6 +4034,7 @@ const RxSwitchCard = {
         const p = msg && msg.payload;
         if (!p || !p.state || !Array.isArray(p.state.antennas)) return;
         if (!data.state || p.state.ant !== data.state.ant || p.ts !== data.ts) pend.value = null;
+        if (!data.state || p.state.follow !== data.state.follow || p.ts !== data.ts) pendR.value = null;
         data.state = p.state; data.ts = p.ts || 0; data.online = p.online; data.fw = p.fw || '';
       });
       timer = setInterval(() => { now.value = Date.now() / 1000; }, 5000);

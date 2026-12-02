@@ -1472,3 +1472,13 @@ html, body {
 .rxsw-radio { font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .rxsw-ptt { margin-left: auto; font-size: var(--fs-xs); font-weight: 700; padding: 1px 8px; border-radius: 20px; color: var(--red); border: 1px solid var(--red-bd); background: var(--red-bg); white-space: nowrap; }
 .rxsw-ft { font-size: var(--fs-xs); color: var(--muted); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* v65: R1 / R2 row (firmware cpl.5) — fixed 32 px height, two equal buttons, so nothing moves */
+.rxsw-radios { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-2); }
+.rxsw-rd { display: flex; align-items: center; gap: 6px; min-width: 0; height: 32px; padding: 0 var(--sp-3); white-space: nowrap; font-size: var(--fs-xs); }
+.rxsw-rd-n { font-weight: 700; }
+.rxsw-rd-nm { overflow: hidden; text-overflow: ellipsis; min-width: 0; font-weight: 500; }
+.rxsw-rd-f { margin-left: auto; font-variant-numeric: tabular-nums; }
+.rxsw-rd.is-dead { opacity: 0.45; }
+.rxsw-rd.is-tx { border-color: var(--red-bd); }
+.rxsw-rd.is-tx .rxsw-rd-f { color: var(--red); font-weight: 700; }
+.rxsw-rd:disabled { opacity: 0.4; cursor: not-allowed; }
