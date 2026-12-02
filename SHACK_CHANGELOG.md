@@ -10,6 +10,22 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-02
 
+### RX antenna switch: rigctld as a radio input, firmware cpl.9 (20:00)
+
+Manoj: "start on rigctld". A radio input can now be Hamlib's network rig daemon,
+rigctld (IP address and Port, default 4532), as well as UDP, MQTT, FlexRadio and
+Kenwood CAT.
+
+- The switch asks for the frequency and PTT every 0.5 s (`+f`, `+t`). The `+` makes
+  rigctld end each reply with `RPRT <code>`, so the switch can tell an error from a value.
+- Checked on the Mac against replies captured from Hamlib 4.7.2, including what rigctld
+  does when it can't reach its radio.
+- Flashed over Wi-Fi at 19:59. Both radios came back live (Flex on Radio 1, the RGO ONE
+  over Kenwood on Radio 2), with 35 KB free.
+- **Not yet tested against a real rigctld on the switch.** Nothing in the shack runs
+  rigctld, and the switch's IoT VLAN has no firewall rule to reach one.
+- No Node-RED change: both dashboards already name the `rigctld` protocol.
+
 ### RX antenna switch: Kenwood works on cpl.8 (19:47)
 
 Manoj set Radio 2 back to Kenwood CAT (the RGO ONE bridge, port 4533), now that

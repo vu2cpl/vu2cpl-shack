@@ -1,6 +1,6 @@
 # RX antenna switch: radio inputs — moved into the firmware
 
-**Status: firmware part built (5.0.2-cpl.5, 2026-12-02; Kenwood CAT over TCP in cpl.6, runs cpl.8); dashboard part built the same day (Vue v65).** Open item #60 in
+**Status: firmware part built (5.0.2-cpl.5, 2026-12-02; Kenwood CAT over TCP in cpl.6, rigctld in cpl.9, which it runs); dashboard part built the same day (Vue v65).** Open item #60 in
 HANDOVER.md.
 
 The switch runs cpl.5 with Radio 1 = the FLEX-6600's own API (192.168.1.148, slice Active) and Radio 2 =
