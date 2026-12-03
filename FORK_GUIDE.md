@@ -54,8 +54,8 @@ After this guide is complete:
   monitoring, scheduled auto-off (rotator).
 - **Solar conditions** — NOAA scales, F10.7, geomagnetic, MUF/foF2,
   GOES X-ray flux.
-- **RPi fleet monitor** — CPU, temp, mem, disk, uptime, IP for every
-  Pi in your shack. Reboot/shutdown buttons.
+- **Fleet monitor** — CPU, temp, mem, disk, uptime, IP for every
+  Pi (or other Linux box) in your shack. Reboot/shutdown buttons.
 - **GPS-disciplined NTP card** — if you have a `gpsntp.local` host
   running [`pi-gps-ntp-server`](https://github.com/vu2cpl/pi-gps-ntp-server).
 - **All behind a single username/password** — Safari remembers it

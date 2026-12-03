@@ -129,7 +129,7 @@ git push
 | LP-700-HID ws | `18fb42443172f33c` | 21 | `vu2cpl_grp_lp700` |
 | Solar | `590e889d44815afb` | 37 | `vu2cpl_grp_solar` |
 | RBN Skimmer Monitor | `f9a0e3ad0e019052` | 28 | `1bcbc2eb8f2124aa` — 3 skimmers since 2026-10-07: VU2CPL-88, VU2OY-9 (was `VU2OY` until 2026-10-15), VU24DX-1. **Every SSID is a separate receiver — never mix them** (see the rule under the RBN node table) |
-| RPi Fleet Monitor | `d5fec2fea3dd37f4` | 30 | `f8d1f7eb7403a442` |
+| Fleet Monitor (was "RPi Fleet Monitor" until 2026-12-03) | `d5fec2fea3dd37f4` | 30 | `f8d1f7eb7403a442` ("Fleet Monitor") |
 | Internet and network monitor | `b05f8c028b368ae9` | 30 | `f10110e00bae2689` |
 | Lightning Antenna Protector | `75e2cac8ab96f556` | 92 | `8b723cd03854ac2c` |
 | All Power Strips | `b76a5310767803b4` | 60 | `vu2cpl_grp_power` |
@@ -238,13 +238,16 @@ persists across reboots. Verify with empty-payload read:
 | LP-700 / LP-500 | 0x04D8 (1240) | 0x0001 (1) | telepost | `lp700-server.service` (Go, owns `/dev/hidraw*`); Node-RED is a WS client |
 | udev rules | `/etc/udev/rules.d/10-telepost.rules` (legacy, still in place); `/etc/udev/rules.d/99-lp700.rules` (installed by lp700-server's `redeploy.sh`) | | | |
 
-### RPi Fleet (HTTP agent port 7799)
+### Fleet (HTTP agent port 7799)
+
+Renamed from "RPi Fleet" on 2026-12-03 (the fleet also has the Zynq boards, HassPi and the x86 UberSDR box). The MQTT topics are still `rpi/<host>/…`.
 
 | Hostname | User | Status |
 |----------|------|--------|
 | `noderedpi4` | `vu2cpl` | Agent running |
 | `openwebrxplus` | `vu2cpl` | Agent running |
-| (2 more Pis) | — | Pending |
+| `gpsntp`, `meridianpi5` | `vu2cpl` | `monitor.sh` telemetry (`gpsntp` also has the agent) |
+| `ubersdr` (`192.168.1.109`, 16-core x86, Ubuntu 26.04) | `vu2cpl` | **Telemetry only since 2026-12-03:** `~/monitor.sh` from the user crontab, `svc` login in `~/.config/vu2cpl-shack.env` (mode 600, copied from noderedpi4's `/etc/default/vu2cpl-shack`). No `rpi_agent`, so its Reboot/Shutdown buttons do nothing (same as HassPi). Its `rpi/ubersdr/cpu` also feeds the UberSDR card's Host CPU tile |
 | UniFi gateway (`192.168.1.1`) | — | **Local integration API, read-only use (added 2026-10-21).** `UNIFI_HOST` / `UNIFI_API_KEY` in `~/.config/vu2cpl-shack.env` on the Mac (mode 600, never committed, never pasted into chat — Manoj entered it with `read -rs`). `curl -sk -H "X-API-KEY: $UNIFI_API_KEY" https://$UNIFI_HOST/proxy/network/integration/v1/sites/<site>/clients?limit=200` (site **Default** = `88f7af54-98f8-306a-a1c7-c9349722b1f6`); client fields `name, ipAddress, macAddress, type, connectedAt, uplinkDeviceId`. Use it to map MAC/name → IP/VLAN for IoT devices the Mac can't ARP (it sits on VLAN 1). **Read only** — no UniFi setting is changed from scripts without Manoj asking. |
 | Home Assistant Pi (`HassPi`, `192.168.1.36:8123`, HA 2026.11.1) | — | **Telemetry live** (HA's own `Publish RPi stats to MQTT (HassPi)` automation → `rpi/HassPi/*`). **REST API access added 2026-08-25** — long-lived token in `~/.config/vu2cpl-shack.env` as `HA_TOKEN` (mode 600, never committed; **holders: the Mac, and since 2026-10-19 meridianpi5** for `load-monitor.service` — see the scripts table). Full automation CRUD via `/api/config/automation/config/<id>`; no SSH to the box (22/22222 closed). No control agent needed. **HA's Radio dashboard (`/193-radio`) is the Vue-dashboard equivalent (phase 1) since 2026-08-25** — shack entities created by `ha_discovery_publish.py` (see the scripts table); HA's MQTT integration is on the shack broker, which is what makes the whole thing possible. (HA's own Mosquitto add-on, unused, was stopped and set to manual start on 2026-10-02, so `.36:1883` no longer listens.) **Custom components on this box are patched in place** — HACS updates silently undo it; the Smarteefi patch is kept in git at `ha-smarteefi/` (re-apply with its `apply.sh`), see "Household HA integrations" below |
 | Red Pitaya `rp-f02054` (`rp-f02054.local` — **address by mDNS name, NOT by IP, since 2026-09-24**; DHCP `192.168.1.241`, sat on the shared fallback `.100` 2026-09-24, back on `.241` after the 2026-09-25 reboot; **the `RBN_SDR` network-monitor tile's target** again since 2026-08-25) | `root` | Telemetry live via `monitor_redpitaya.sh` (Alpine/BusyBox, Zynq XADC temp; no control agent) — see DEPLOY_PI.md special cases. MAC `00:26:32:f0:20:54`. **SSH key-only since 2026-11-08** (password logins off; Alpine 3.12 has no fixed OpenSSH, HANDOVER #57). |
@@ -353,7 +356,7 @@ Agent endpoints: `POST /reboot`, `POST /shutdown`
 | `de6b988cbc7182ca` | Flex State Aggregator | Central state manager, flexState context |
 | `bf129ed26ea2ca5f` | FlexRadio Panel | ui_template, AngularJS bindings |
 
-### RPi Fleet Monitor (`d5fec2fea3dd37f4`)
+### Fleet Monitor (`d5fec2fea3dd37f4`, was "RPi Fleet Monitor")
 
 | ID | Name | Role |
 |----|------|------|
@@ -772,7 +775,22 @@ a throwaway browser harness at 330/380/430 px and asserting
 - **Front-panel TUNE-LED indicator** (both dashboards, 2026-06-19). The amp's TUNE LED state is **not in the 76-byte CSV status frame** — it's decoded in `spe-remote` from the **RCU LCD frame** (`serial_handler.py:639`, `(payload[4] & 0x40) == 0`; CLEAR = LED on) and stamped onto every state broadcast as `tune_active` (RCU mode is auto-enabled at connect + kept alive by `_rcu_tick_loop`, so it updates live). Node-RED `ws_format_state` re-emits it as `tune: !!d.tune_active` in the flat panel payload that feeds **both** UIs (D1 `ws_panel_node` directly; Vue via `vue_spe_bridge_01` → `Object.assign`). The **Tune button's fill colour toggles** to mirror the LED (not a glow-only — the first cut left the button permanently amber and only toggled a box-shadow, which read as "no indication"). D1 `#spew-tune-btn`: neutral `gh-btn` when off → `background:var(--gh-amber)` + dark text + glow + `●` when `d.tune`; reset to neutral in the `!d.usb` wipe (heartbeat-down msgs don't carry `tune`, so the explicit reset prevents a stuck LED). Vue: `state.tune` swaps the button class `btn--blue` (off) ↔ `btn--amber` + glow + `●` (on), plus a `⚡ TUNE` chip in the collapsed header. **`tune_active` is only meaningful while RCU is running** — a CSV-only feed leaves it `false`. If the LED never lights, check the gateway is in RCU mode (it is by default).
 - **Power meter — RAW / AVG / PEAK** (both dashboards, 2026-06-27). `spe-remote`'s `serial_handler.py` derives two `p_out` companions in `_consume_csv_frame`: `p_out_avg` (EMA, α=0.15, ~1 s settle at the 25 Hz TX poll) and `p_out_peak` (peak-hold — pins the highest sample 2.5 s then decays toward the live reading at a constant 600 W/s; **both reset across an op/tx transition** so a fresh TX isn't dragged by the prior idle reading). `protocol.py` carries them on `AmplifierState` (server commit `f5537ec` on `spe-remote` main). `ws_format_state` re-emits them as `pwr_avg` / `pwr_peak`, **null when the server field is absent** (not 0 — so a pre-feature gateway is distinguishable from a genuine 0 W, and the AVG/PEAK pills hide rather than show a dead button). That one flat payload feeds **both** UIs (D1 `ws_panel_node` directly; Vue via `vue_spe_bridge_01`). A pill toggle by the Output Power bar selects the source; the mode persists in `localStorage` key `speMeterMode` — **shared across `/ui` and `/shack`** (same origin), so switching mode on one dashboard switches both. D1 (`ws_panel_node`): `speRenderPwr()` picks raw/avg/peak with fallback-to-raw, caches the last payload (`speLastD`) so a pill click re-renders without a new message, and `window.speSetMode()` is the global the inline `onclick`s call. Vue: `pwrDisplay` computed is the single source every meter element reads from (bar, %, collapsed-header number); `pwrHasAvg`/`pwrHasPeak` gate the pills; build stamp → `v15`, `index.html` cache-buster → `?v=15`. **`p_out_peak` is a *sampled* peak (25 Hz poll → ~40 ms blind spots), not true envelope PEP** — said so in the field doc-comment, README, and pill tooltip. **Decay-math note:** landed from a contributed package (adersh fork) whose peak decay compounded the elapsed `decay_s` every frame — an accelerating, sample-rate-dependent fall (1500→0 in ~0.46 s) instead of the documented 600 W/s; the version here uses a per-frame `dt`-scaled decrement (verified 2.50 s for 1500→0, frame-rate independent). If that package is ever re-imported, re-apply the fix. See SHACK_CHANGELOG 2026-06-27 + spe-remote handover item 1.
 
-### RPi Fleet Monitor
+### Fleet Monitor
+
+The flow tab, the D1 group and panel title, and the Vue card are called **Fleet Monitor** since 2026-12-03
+(were "RPi Fleet Monitor" / "RPi Fleet"). Only labels changed: topics stay `rpi/<host>/…`, the CARDS key
+stays `rpi`, and the internal node names (`RPi State Aggregator`, `RPi Fleet Panel`, …) are unchanged.
+
+**`monitor.sh` measurement (since 2026-12-03, all five hosts that run it: noderedpi4, gpsntp,
+openwebrxplus, meridianpi5, ubersdr):**
+- **CPU %** = how busy the whole box is, counted like btop: 100 × (1 − (idle + iowait) / total) from
+  `/proc/stat`, averaged since the previous minute's run. The last reading is kept in
+  `/dev/shm/monitor_cpu.<uid>` (tmpfs, no SD writes); first run after a boot uses a 1-s sample. It was
+  the `us` field of one `top -bn1` frame before: user time only (40 % on the UberSDR box while btop
+  showed 64 %). `monitor_redpitaya.sh` already used a `/proc/stat` delta (1 s).
+- **Temp** = the `x86_pkg_temp` thermal zone when there is one (x86 boxes), else zone0 (the Pi's
+  cpu-thermal). Zone0 on the UberSDR box is an ACPI sensor reading ~17 °C.
+- Each host keeps its previous copy as `~/monitor.sh.bak-20261203`.
 
 > **Full per-Pi onboarding runbook** with verification + troubleshooting:
 > see [`DEPLOY_PI.md`](DEPLOY_PI.md). The notes below are quick-reference.
@@ -1201,9 +1219,22 @@ LAN listeners, the dashboards include them.
 `usdr_sysload` and emits `host:{cores,load1,load5,load15,tempC,tempThr}`
 (null when >5 min stale). Renders as a 6th tile on the D1 panel (temp
 headline coloured green <65 / amber <75 / red ≥75 °C, load bar =
-load1/cores) and a 4th second-row tile on the Vue card. The UberSDR
-host (16-core x86) is not in the RPi fleet — this is its only shack
-monitoring.
+load1/cores) and a 4th second-row tile on the Vue card. (Until
+2026-12-03 this was the box's only shack monitoring; it is now also in
+the Fleet Monitor as `ubersdr`, see below.)
+
+**Host CPU tile (2026-12-03, Vue v67).** The tile in the first slot of
+the second row was "SDR CPU": the sum of every session's
+`thread_cpu_pct`, a one-core-is-100 % figure for UberSDR's session
+threads only (~105 % while btop showed the 16-core box ~40 % busy, so it
+sat red). It is now **Host CPU**: the whole box, btop-style, from
+`rpi/ubersdr/cpu` (published every minute by `monitor.sh` on .109) via
+the new mqtt-in `ubersdr_mqtt_hostcpu` → `ubersdr_agg` (flow ctx
+`usdr_hostcpu`) → `cpuPct`, `null` after 3 min without a reading (grey
+"—" on both dashboards). Same slot, same 60 / 85 % colours. The
+session-thread sum is no longer computed; the payload still carries
+`thread_cpu_norm_pct` (the same work as a share of the box, ~7 %) if it
+is ever wanted.
 
 **FT8/FT4 decode stream (2026-09-09).** `ubersdr_ft8_mqtt_in`
 (`ubersdr/metrics/digital_modes/#`, so FT4/WSPR ride along) →
@@ -1244,7 +1275,7 @@ Telegram bot:
 Wired off `ubersdr_agg`'s existing output (alongside `ubersdr_panel` +
 `ubersdr_vue_bridge`), so it fires on every aggregator tick — offline
 alert 🔴 within ~60–70s of the last `sessions` publish going stale,
-back-online ✅ (with listener count + CPU%) on the next fresh publish.
+back-online ✅ (with listener count + Host CPU %, the whole box since 2026-12-03) on the next fresh publish.
 Manoj-only recipient, same pipeline as Lightning/DXCC alerts — no new
 MQTT topic or HA path. CPU/listener-milestone/noise-spike triggers
 were considered and deferred; add later if wanted.
@@ -1702,7 +1733,7 @@ Pi-side scripts already in this repo (canonical paths shown):
 | `as3935_tune.py` | `/home/vu2cpl/as3935_tune.py` | LC-tank TUN_CAP sweep helper |
 | `rpi_agent.py` | `/home/vu2cpl/rpi_agent.py` | HTTP reboot/shutdown — `rpi-agent.service` |
 | `rpi-agent.service` | `/etc/systemd/system/rpi-agent.service` | systemd unit for rpi_agent |
-| `monitor.sh` | `/home/vu2cpl/monitor.sh` | MQTT telemetry cron (every minute) |
+| `monitor.sh` | `/home/vu2cpl/monitor.sh` (noderedpi4, gpsntp, openwebrxplus, meridianpi5, and since 2026-12-03 the UberSDR box `.109`) | MQTT telemetry cron (every minute): `rpi/<host>/{cpu,mem,temp,disk,uptime,ip,status}`. CPU btop-style from `/proc/stat` and x86 package temp since 2026-12-03 (see Fleet Monitor) |
 | `solar_inverter_mqtt.py` (in `vu2cpl/power-management` since 2026-10-27) | `/home/vu2cpl/solar_inverter_mqtt.py` | Deye inverter → retained `shack/solar/inverter` (every minute, user crontab; needs `pip3 install --user pysolarmanv5`; `svc` creds from the same env files as monitor.sh). Also appends `~/grid_voltage.csv` |
 | `solar_phases_mqtt.py` (in `vu2cpl/power-management` since 2026-10-27) | `/home/vu2cpl/solar_phases_mqtt.py` on noderedpi4 (`solar-phases.service`) | **Fast per-phase load feed (added 2026-10-19, #55):** holds ONE Solarman connection and every **5 s** reads regs 598-600 (grid V), 586-591 (battery), **650-653 load L1/L2/L3 + total** and **664-667 SmartLoad L1/L2/L3 + total** (map verified against HA's sensors 16:21 IST), publishes retained `shack/solar/phases` `{ts, grid_on, grid_v[3], load[3], smartload[3], ups[3] (= load − smartload), load_total, smartload_total, soc, batt_p_w}`. On a read error it drops and reopens the socket; after 3 consecutive failures the interval doubles up to 20 s (the logger tolerates few clients; HA holds one). Nothing published on failure, so the Vue tile greys out on a stale `ts`. `svc` account via the same two env files as `monitor.sh`; paho-mqtt. `--once --verbose` for a spot check; `journalctl -u solar-phases -f`. The 1-min cron + `grid_voltage.csv` stay as they are — watch the cron's `read_fail` rows as the collision metric |
 | `solar-phases.service` (in `vu2cpl/power-management` since 2026-10-27) | `/etc/systemd/system/` on noderedpi4 | systemd unit for the above (User `vu2cpl`, Restart=always); install steps in its header |

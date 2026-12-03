@@ -55,7 +55,7 @@ Since 2026-08-25 there is also a **Home Assistant satellite view**:
 the HA "Radio" dashboard (on the household HA instance) mirrors the
 whole Vue card set with stock HA cards, across two tabs — Radio
 (operating) and Fleet (monitoring). The MQTT-native subsystems —
-Power, Solar, House Loads, Lightning, RPi Fleet, GPS NTP, Network,
+Power, Solar, House Loads, Lightning, the Pi fleet, GPS NTP, Network,
 UberSDR — ride the shack's existing topics through retained
 MQTT-discovery configs published by `ha_discovery_publish.py`, needing
 no Node-RED changes at all. The gateway-backed ones (FlexRadio, SPE,
@@ -338,18 +338,24 @@ fires alerts to dashboard, MQTT, FlexRadio, and Telegram.
 
 **Full reference:** [`DXCC.md`](DXCC.md).
 
-### RPi Fleet Monitor
+### Fleet Monitor
 
+(Called "RPi Fleet Monitor" until 2026-12-03; the fleet now includes
+non-Pi hosts, but the topics keep the `rpi/` prefix.)
 Subscribes to `rpi/<hostname>/{cpu,mem,temp,disk,uptime,ip,status}`
 MQTT topics. Builds a fleet-status panel with one card per host;
 alerts on CPU >90 %, Temp >75 °C, Mem >90 %, Disk >90 %. Reboot /
 Shutdown buttons send `POST /reboot` or `/shutdown` to each host's
 `rpi-agent.service` listening on `:7799`.
 
-Currently monitoring 7 hosts: `noderedpi4`, `openwebrxplus`, `gpsntp`,
-`meridianpi5`, `HassPi` (via HA's own MQTT automation), and the two
+Currently monitoring 8 hosts: `noderedpi4`, `openwebrxplus`, `gpsntp`,
+`meridianpi5`, `HassPi` (via HA's own MQTT automation), the two
 Zynq boards `rp-f02054` (Red Pitaya) + `web-888` (via
-`monitor_redpitaya.sh` — telemetry only, no control agent).
+`monitor_redpitaya.sh` — telemetry only, no control agent), and since
+2026-12-03 the x86 UberSDR box `ubersdr` (stock `monitor.sh`, telemetry
+only). `monitor.sh` reports CPU % the way btop does (busy share of all
+cores from `/proc/stat`) and reads the `x86_pkg_temp` sensor on x86
+boxes. The UberSDR card's **Host CPU** tile uses `rpi/ubersdr/cpu`.
 
 A separate **Chrony / GPS Time Server** card on the *Shack Monitoring
 tools* dashboard tab (Network Monitor group) shows live status of

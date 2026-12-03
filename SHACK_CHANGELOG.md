@@ -8,6 +8,55 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ---
 
+## 2026-12-03
+
+### Fleet Monitor: the UberSDR box joins, CPU measured like btop, UberSDR "Host CPU" tile (Vue v67, `b1e7b47`)
+
+Manoj asked why the UberSDR card showed nearly 100 % CPU while btop on the UberSDR box (.109) showed
+about 40 %. The "SDR CPU" tile added up `thread_cpu_pct` over every session in `ubersdr/metrics/sessions`.
+That field uses the `top` scale (one core = 100 %) and covers only UberSDR's per-session threads. In
+the message captured at the time, the 51 sessions summed to 105 %, 87 of it from the skimmer's docker
+`iq192` channels (172.20.0.x). The same sessions as a share of the box (`thread_cpu_norm_pct`) summed to
+7.2 %. btop shows the whole 16-core box: `top` read 53 % idle at the same moment, and most of the load is
+radiod (125 %), ka9q_ubersdr (100 %), meridian (92 %) and `main` (67 %), which are not UberSDR sessions.
+The tile turned red above 85 %, so it sat red while the box was under half busy.
+
+Manoj chose the whole box "like btop". UberSDR publishes no such figure (`system_load` has only load
+averages and temperature), so .109 now runs the fleet's `monitor.sh`, and the fleet was renamed because
+it is no longer only Pis.
+
+**`monitor.sh`** (all five hosts that run it: noderedpi4, gpsntp, openwebrxplus, meridianpi5, ubersdr):
+- CPU % = 100 × (1 − (idle + iowait) / total) from `/proc/stat`, averaged since the previous run (cron,
+  every minute); the last reading is kept in `/dev/shm/monitor_cpu.<uid>`; the first run after a boot uses
+  a 1-s sample. Before, it was the `us` field of one `top -bn1` frame, user time only: 40 % on .109 while
+  the box was 64 % busy. A dry run on .109 read 39 % against `top`'s 38.4 % busy over the same seconds.
+  The Pis' figures rise a little, since system and interrupt time now count.
+- Temperature = the `x86_pkg_temp` zone when present, else zone0. On .109 zone0 is an ACPI board sensor
+  (16.8 °C); the package reads 50–65 °C.
+- Deployed by `scp` to the four existing hosts (all had the repo version, md5 checked; old copies kept as
+  `~/monitor.sh.bak-20261203`), and installed on .109: `~/monitor.sh`, user crontab every minute, `svc`
+  login in `~/.config/vu2cpl-shack.env` (mode 600, piped from noderedpi4's `/etc/default/vu2cpl-shack`,
+  never printed). `mosquitto_pub` was already there. No `rpi_agent` on .109, so its Reboot/Shutdown
+  buttons do nothing, as for HassPi.
+
+**UberSDR tab:** new `mqtt in` `ubersdr_mqtt_hostcpu` (`rpi/ubersdr/cpu`) → `Aggregate UberSDR`, which
+caches it as flow `usdr_hostcpu`; `cpuPct` is now that value, `null` after 3 min without one. The
+session-thread sum is gone. D1 `UberSDR Panel` and Vue `UberSdrCard`: the tile is **Host CPU** in the
+same slot, grey "—" when `null`, same 60 / 85 % colours; the `/shack` collapsed header shows "N% cpu"
+only with a reading. The Telegram back-online line reads "Host CPU: N%".
+
+**Rename:** "RPi Fleet Monitor" → **Fleet Monitor** on the flow tab, the D1 group (was "RPi Fleet") and
+panel title, and the Vue card. Topics stay `rpi/<host>/…`, the CARDS key stays `rpi`, node names are
+unchanged, and HA's Fleet view is not touched (ubersdr is not in it).
+
+Checked: flows guard OK (pre-commit too), aggregator exercised in a node harness (reading, stale, bad
+payload), Node-RED restarted clean on the Pi, all five hosts published at the next minute with the new
+script, and the fleet context lists `ubersdr` (40 %, 65 °C, 192.168.1.109). The dashboards were not looked
+at in a browser (they need Manoj's login). Seen on the way: the Red Pitaya and the Web-888 publish no
+fleet telemetry and do not answer ping from the Pi (23:08 IST); not looked into.
+
+---
+
 ## 2026-12-02
 
 ### RX antenna switch: Radio 1 (Flex) back; firmware cpl.13 makes the Flex subscribe reliable (23:49)

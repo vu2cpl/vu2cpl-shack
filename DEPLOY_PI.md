@@ -13,7 +13,7 @@ Fleet panel automatically and accepts reboot/shutdown commands.
 
 | Component | Path on Pi | Purpose |
 |-----------|------------|---------|
-| `monitor.sh` | `/home/vu2cpl/monitor.sh` | Reads CPU/mem/temp/disk/uptime/IP, publishes to `rpi/<hostname>/{cpu,mem,temp,disk,uptime,ip,status}` via `mosquitto_pub`. Cron-driven, every minute. |
+| `monitor.sh` | `/home/vu2cpl/monitor.sh` | Reads CPU/mem/temp/disk/uptime/IP, publishes to `rpi/<hostname>/{cpu,mem,temp,disk,uptime,ip,status}` via `mosquitto_pub`. Cron-driven, every minute. CPU % is the busy share of the whole box as btop counts it (`/proc/stat`, averaged since the last run; state in `/dev/shm`), temp is `x86_pkg_temp` when present else thermal zone0 (both since 2026-12-03). |
 | `rpi_agent.py` | `/home/vu2cpl/rpi_agent.py` | Tiny stdlib HTTP server on `:7799`. Two routes: `POST /reboot`, `POST /shutdown`. |
 | `rpi-agent.service` | `/etc/systemd/system/rpi-agent.service` | systemd unit running `rpi_agent.py` as user `vu2cpl`. |
 | sudoers entry | `/etc/sudoers.d/rpi-agent` | NOPASSWD allow for `vu2cpl` to call `/sbin/reboot` and `/sbin/shutdown`. |
@@ -190,7 +190,7 @@ curl -sS -o /dev/null -w "%{http_code}\n" -X POST http://localhost:7799/probe
 ## Step 7 — Register the new Pi in Node-RED
 
 Open Node-RED editor at `http://192.168.1.169:1880`, navigate to the
-**RPi Fleet Monitor** tab, open the function node **Route CMD: HTTP or
+**Fleet Monitor** tab (called "RPi Fleet Monitor" until 2026-12-03), open the function node **Route CMD: HTTP or
 MQTT** (id `a0695975fec84e2c`).
 
 Add the new host to the `httpDevices` map:
@@ -210,7 +210,7 @@ Click **Done** → **Deploy** (Modified Nodes is fine).
 On the Pi (`noderedpi4`), commit the flow change:
 
 ```bash
-nrsave "RPi Fleet: add <NEW-HOSTNAME> to httpDevices"
+nrsave "Fleet: add <NEW-HOSTNAME> to httpDevices"
 git push
 ```
 
@@ -220,7 +220,8 @@ Then on the Mac, `git pull` to stay in sync.
 
 ## Step 8 — Verify in the dashboard
 
-Browser → Shack tab → **RPi Fleet** panel. Within 60 s the new host
+Browser → Shack Monitoring tools tab → **Fleet Monitor** panel (or the
+**Fleet Monitor** card on `/shack`). Within 60 s the new host
 appears with live CPU / temp / mem / disk values.
 
 To test the control side:
@@ -309,6 +310,34 @@ lbu commit -d                         # CRITICAL — see below
 evaporates on reboot. After the first reboot, verify `mosquitto_pub`
 still exists — if the package didn't survive, enable the apk cache on
 the boot media (`setup-apkcache`) and `lbu commit -d` again.
+
+### Other Linux hosts — the UberSDR box (`ubersdr`, x86, telemetry only)
+
+Added 2026-12-03. `.109` is a 16-core Intel box on Ubuntu 26.04, not a Pi,
+and runs the stock `monitor.sh` unchanged. Two things make that work:
+
+- `monitor.sh` reads the **`x86_pkg_temp`** thermal zone when there is one.
+  On this box zone0 is an ACPI board sensor (~17 °C); the package sensor
+  reads 50–60 °C, close to UberSDR's own `coretemp` figure.
+- `hostname -I` lists the Docker bridges too (`172.17/18/20.0.1`), but
+  the LAN address comes first, so `rpi/ubersdr/ip` reads `192.168.1.109`.
+
+Setup used (no sudo, no `/etc/default` file on this host):
+
+```bash
+# From the Mac: script + the svc login (piped from the Pi, never printed)
+scp monitor.sh vu2cpl@192.168.1.109:/home/vu2cpl/monitor.sh
+ssh vu2cpl@192.168.1.169 'cat /etc/default/vu2cpl-shack' | \
+  ssh vu2cpl@192.168.1.109 'umask 077; mkdir -p ~/.config; cat > ~/.config/vu2cpl-shack.env'
+
+# On .109:
+chmod +x ~/monitor.sh && ~/monitor.sh      # test run, publishes silently
+(crontab -l 2>/dev/null; echo "* * * * *  /home/vu2cpl/monitor.sh") | crontab -
+```
+
+`mosquitto_pub` was already installed. No `rpi_agent`, so the
+Reboot/Shutdown buttons on its row do nothing (like HassPi). Its
+`rpi/ubersdr/cpu` also feeds the UberSDR card's **Host CPU** tile.
 
 ### Pis without `mosquitto-clients` available in apt
 
