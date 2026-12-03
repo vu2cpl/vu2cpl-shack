@@ -12,7 +12,7 @@ const { createApp, ref, reactive, computed, watch, onMounted, onUnmounted } = Vu
 // load" from "code loaded but signal broken" without DevTools).
 // Bump this on every deploy that touches connection logic.
 // =====================================================================
-window.__shackBuild = 'v66 · 2026-12-02 RX switch: ports not in use greyed';
+window.__shackBuild = 'v67 · 2026-12-03 Fleet Monitor rename; UberSDR Host CPU (whole box)';
 
 // =====================================================================
 // Station hardware config — which cards appear on the dashboard.
@@ -24,7 +24,7 @@ window.__shackBuild = 'v66 · 2026-12-02 RX switch: ports not in use greyed';
 //   lp700     LP-700/LP-500      rotator  Rotator
 //   lightning Lightning/AS3935   power    Tasmota power strips
 //   solar     Solar/space wx     dxcc     DXCC tracker
-//   rbn       RBN skimmer mon    rpi      RPi fleet monitor
+//   rbn       RBN skimmer mon    rpi      Fleet monitor (Pis + other hosts)
 //   network   Internet monitor   gpsntp   GPS NTP server card
 // =====================================================================
 const CARDS = {
@@ -2681,13 +2681,14 @@ const PowerCard = {
   }
 };
 
-// === RPi Fleet card ===
+// === Fleet Monitor card (was "RPi Fleet" until v67: the fleet also has the
+// Red Pitaya, the Web-888, HassPi and the x86 UberSDR box). Topics stay rpi/<host>/... ===
 const RPiCard = {
   template: `
     <div class="card">
       <div class="card__header" @click="expanded = !expanded">
         <span class="chev">{{ expanded ? '▼' : '▶' }}</span>
-        <span>RPi Fleet</span>
+        <span>Fleet Monitor</span>
         <span v-if="!expanded" class="summary">
           <span :style="{color: anyOffline ? 'var(--red)' : 'var(--green)', fontWeight:700}">
             {{ onlineCount }}/{{ hosts.length }} online
@@ -3474,7 +3475,7 @@ const UberSdrCard = {
           <span v-if="state.online">·</span>
           <span v-if="state.online" :style="{color:'var(--accent)', fontWeight:600}">{{ egressLabel }}</span>
           <span v-if="state.online">·</span>
-          <span v-if="state.online" :style="{color: cpuColor, fontWeight:600}">{{ Math.round(state.cpuPct) }}% cpu</span>
+          <span v-if="state.online && state.cpuPct != null" :style="{color: cpuColor, fontWeight:600}">{{ Math.round(state.cpuPct) }}% cpu</span>
         </span>
       </div>
 
@@ -3485,7 +3486,7 @@ const UberSdrCard = {
           <div class="tile"><div class="tile__lbl">Egress</div><div class="tile__val" :style="{color:'var(--accent)'}">{{ egressLabel }}</div></div>
         </div>
         <div class="tiles">
-          <div class="tile"><div class="tile__lbl">SDR CPU</div><div class="tile__val" :style="{color: cpuColor}">{{ Math.round(state.cpuPct) }}<span class="tile__sub-unit">%</span></div></div>
+          <div class="tile"><div class="tile__lbl">Host CPU</div><div class="tile__val" :style="{color: cpuColor}">{{ state.cpuPct != null ? Math.round(state.cpuPct) : '—' }}<span v-if="state.cpuPct != null" class="tile__sub-unit">%</span></div></div>
           <div class="tile"><div class="tile__lbl">Decoders</div><div class="tile__val">{{ state.decoders }}</div></div>
           <div class="tile"><div class="tile__lbl">Monitors</div><div class="tile__val">{{ state.monitors }}</div></div>
           <div class="tile"><div class="tile__lbl">Host</div><div class="tile__val" :style="{color: hostTempColor}">{{ state.host && state.host.tempC != null ? state.host.tempC + '°C' : '—' }}</div><div style="font-size:var(--fs-xs);color:var(--muted);margin-top:2px">{{ state.host ? 'load ' + (state.host.load1 != null ? state.host.load1.toFixed(1) : '—') + ' · ' + (state.host.cores || '?') + 'c' : '' }}</div></div>
@@ -3566,7 +3567,7 @@ const UberSdrCard = {
     const expanded = ref(false);
     const state = reactive({
       online:false, total:0, listeners:0, viewers:0, services:0, decoders:0, monitors:0, other:0,
-      cpuPct:0, egressMbps:0, bandsCount:0, listenersByBand:[], countries:[], decodersByMode:[], bands:[], who:[], host:null, ft8:null
+      cpuPct:null, egressMbps:0, bandsCount:0, listenersByBand:[], countries:[], decodersByMode:[], bands:[], who:[], host:null, ft8:null
     });
     const ft8Decodes = computed(() => (state.ft8 && state.ft8.decodes) || []);
     const ft8Rate = computed(() => state.ft8 ? (state.ft8.h1capped ? state.ft8.h1 + '+' : state.ft8.h1) : 0);
@@ -3584,7 +3585,8 @@ const UberSdrCard = {
     const bandsOpen = ref(false);
     const voiceActive = computed(() => (state.bands || []).filter(b => b.voice > 0).length);
     const egressLabel = computed(() => state.egressMbps >= 1 ? state.egressMbps + ' Mb/s' : Math.round(state.egressMbps * 1000) + ' kb/s');
-    const cpuColor = computed(() => state.cpuPct > 85 ? 'var(--red)' : state.cpuPct > 60 ? 'var(--amber)' : 'var(--green)');
+    // cpuPct = whole UberSDR box (monitor.sh on .109, btop-style) since v67; null = no reading for 3 min
+    const cpuColor = computed(() => state.cpuPct == null ? 'var(--muted)' : state.cpuPct > 85 ? 'var(--red)' : state.cpuPct > 60 ? 'var(--amber)' : 'var(--green)');
     const decoderModeStr = computed(() => (state.decodersByMode || []).map(m => m.mode + ' ' + m.n).join(' · '));
     const maxBand = computed(() => state.listenersByBand.length ? state.listenersByBand[0].n : 1);
     function pct(n) { return Math.round(n / (maxBand.value || 1) * 100); }
