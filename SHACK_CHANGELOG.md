@@ -52,8 +52,9 @@ unchanged, and HA's Fleet view is not touched (ubersdr is not in it).
 Checked: flows guard OK (pre-commit too), aggregator exercised in a node harness (reading, stale, bad
 payload), Node-RED restarted clean on the Pi, all five hosts published at the next minute with the new
 script, and the fleet context lists `ubersdr` (40 %, 65 °C, 192.168.1.109). The dashboards were not looked
-at in a browser (they need Manoj's login). Seen on the way: the Red Pitaya and the Web-888 publish no
-fleet telemetry and do not answer ping from the Pi (23:08 IST); not looked into.
+at in a browser (they need Manoj's login). The Red Pitaya and the Web-888 were not publishing and did not
+answer ping (23:08 IST): they are not connected at present (Manoj: "pdsdr and rp will show up when its connected") and
+reappear in the fleet when reconnected.
 
 ---
 
