@@ -1492,6 +1492,24 @@ the NAS and the config entry (`loaded`) were fine. The shack health check flagge
 - `binary_sensor.diskstation_security_status` reads `on` (a problem): that's DSM's Security Advisor on an
   out-of-date DSM, not a new fault.
 
+### Connect AUX-2 + Music Assistant (added 2026-12-04)
+
+**Home Assistant Connect AUX-2** (Nabu Casa, ESPHome, firmware 2026.11.2, source `NabuCasa/aux-2`),
+connected by Manoj 2026-12-04. Entities `*.home_assistant_connect_aux_2_17c740_*`. It is an audio
+player (PCM5122 analog out, or S/PDIF digital out: select **Audio Output**, set to **Analog**) and also
+a Bluetooth proxy (on), Z-Wave/Zigbee/RS-485 USB proxy, 2 × RS-232 serial proxy and a Grove I²C port
+(none of those used). Its own ESPHome **Media Player** entity ships disabled and is left disabled:
+music goes through Music Assistant.
+
+**Music Assistant add-on** `d5369777_music_assistant` **2.10.15** installed 2026-12-04 on Manoj's
+"music in the house, install music assistant": boot auto, watchdog on, sidebar panel on. It paired
+with the AUX-2 over **Sendspin** by itself (token from HA) and also found the Chromecast (Dining room
+speaker), AirPlay (Apple TV one, MiniM4 Pro) and DLNA (TV, JioSTB) players. HA's `music_assistant`
+integration was confirmed from discovery; the player is **`media_player.home_assistant_connect_aux_2_17c740`**.
+Duplicate `media_player.*_2/_3` entities are MA's copies of the TV/JioSTB/Dining room players.
+No music source is added yet (only the built-in Ambient Sounds). Installed through the websocket
+`supervisor/api` command with `HA_TOKEN` (the REST `/api/hassio` proxy doesn't allow install).
+
 ---
 
 ## EXTERNAL APIs
