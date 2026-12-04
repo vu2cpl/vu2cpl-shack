@@ -1507,8 +1507,13 @@ with the AUX-2 over **Sendspin** by itself (token from HA) and also found the Ch
 speaker), AirPlay (Apple TV one, MiniM4 Pro) and DLNA (TV, JioSTB) players. HA's `music_assistant`
 integration was confirmed from discovery; the player is **`media_player.home_assistant_connect_aux_2_17c740`**.
 Duplicate `media_player.*_2/_3` entities are MA's copies of the TV/JioSTB/Dining room players.
-No music source is added yet (only the built-in Ambient Sounds). Installed through the websocket
-`supervisor/api` command with `HA_TOKEN` (the REST `/api/hassio` proxy doesn't allow install).
+Music source: **RadioBrowser** (free worldwide internet-radio directory, no account) added 2026-12-04;
+search works ("Vividh Bharati" → 4 stations). Installed through the websocket `supervisor/api`
+command with `HA_TOKEN` (the REST `/api/hassio` proxy doesn't allow install). MA itself is driven
+through HA ingress: `POST /ingress/session` (supervisor/api) → cookie `ingress_session` →
+`ws://192.168.1.36:8123<ingress_url>ws`, commands `{message_id, command, args}`. MA 2.10 adds a provider
+only through a setup flow: `config/providers/setup {provider_domain}` (then `config/flows/submit` if it
+returns a form); `config/providers/save` refuses new providers.
 
 ---
 
