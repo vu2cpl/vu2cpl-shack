@@ -29,9 +29,13 @@ and password and **WIFI RESET** still erases them. `/state`, the MQTT state and 
 
 Flashed OTA 18:34 IST (settings backed up first, identical afterwards; switch back in ~9 s on its antenna
 with AUTO on). First join: heard **3** APs with the name, pinned `6E:63:F8:17:B8:DA` ch 7 at −57 dBm, the
-same "2nd Floor" AP as before, so at its present spot that AP is the strongest. The test that matters is
-Manoj's: the switch powered up next to the radio. It does not roam while connected, so after moving it,
-power it off and on.
+same "2nd Floor" AP as before, so at its present spot that AP is the strongest. **18:37, next to the
+radio** (Manoj moved it there and rebooted it): it heard 3 APs and joined "FF Study U6+" (ch 3). It works:
+−82 to −84 dBm at the switch, −78 dBm at the AP, 1–2 Mbit/s with many retries, MQTT and both radio links
+connected, no ping loss. Weak but usable: that spot is at the edge of coverage. Which AP the old firmware
+took there was not seen. The APs are on channels 1, 3, 7 and 11, so a join that takes the first AP found
+would favour the lowest channel heard. It does not roam while connected, so after moving it, power it off
+and on.
 
 **Dashboards (Vue v68, D1 `RX Antenna Panel`).** The state has carried `rssi` since cpl.1; the D1 footer
 printed it last on a 9.5 px line, the Vue card not at all. Both now show Wi-Fi bars at the right end of
