@@ -35,7 +35,9 @@ radio** (Manoj moved it there and rebooted it): it heard 3 APs and joined "FF St
 connected, no ping loss. Weak but usable: that spot is at the edge of coverage. Which AP the old firmware
 took there was not seen. The APs are on channels 1, 3, 7 and 11, so a join that takes the first AP found
 would favour the lowest channel heard. It does not roam while connected, so after moving it, power it off
-and on.
+and on. **21:48, moved a little and power-cycled:** it heard 2 APs and joined "2nd Floor U6+" (ch 7):
+−72 to −74 dBm at the switch, −67 dBm at the AP, 48 Mbit/s receive, 10/10 pings at 5 ms average, MQTT and
+both radio links connected.
 
 **Dashboards (Vue v68, D1 `RX Antenna Panel`).** The state has carried `rssi` since cpl.1; the D1 footer
 printed it last on a 9.5 px line, the Vue card not at all. Both now show Wi-Fi bars at the right end of
