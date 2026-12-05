@@ -1475,7 +1475,10 @@ html, body {
 .card__header .summary.rxsw-sum { white-space: nowrap; min-width: 0; overflow: hidden; }
 .rxsw-radio { font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .rxsw-ptt { margin-left: auto; font-size: var(--fs-xs); font-weight: 700; padding: 1px 8px; border-radius: 20px; color: var(--red); border: 1px solid var(--red-bd); background: var(--red-bg); white-space: nowrap; }
-.rxsw-ft { font-size: var(--fs-xs); color: var(--muted); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rxsw-ft { display: flex; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; }
+/* v68: the Wi-Fi reading keeps its place on the left; the rest clips at its end */
+.rxsw-ft-wifi { flex-shrink: 0; font-variant-numeric: tabular-nums; color: var(--text); }
+.rxsw-ft-r { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: right; }
 /* v65: R1 / R2 row (firmware cpl.5) — fixed 32 px height, two equal buttons, so nothing moves */
 .rxsw-radios { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-2); }
 .rxsw-rd { display: flex; align-items: center; gap: 6px; min-width: 0; height: 32px; padding: 0 var(--sp-3); white-space: nowrap; font-size: var(--fs-xs); }
@@ -1486,3 +1489,15 @@ html, body {
 .rxsw-rd.is-tx { border-color: var(--red-bd); }
 .rxsw-rd.is-tx .rxsw-rd-f { color: var(--red); font-weight: 700; }
 .rxsw-rd:disabled { opacity: 0.4; cursor: not-allowed; }
+/* v68: Wi-Fi signal at the switch: coloured bars at the right end of the header (the ESP Dial's
+   rule), dBm in the footer and the tooltip. Bars only, fixed 15 px: with the number the 330 px
+   card clipped the AUTO chip. */
+.rxsw-wifi { flex-shrink: 0; width: 15px; display: inline-flex; align-items: center; color: var(--text); }
+.rxsw-wifi rect { fill: var(--border); }
+.rxsw-wifi rect.on { fill: currentColor; }
+.rxsw-wifi.is-good { color: var(--green); }
+.rxsw-wifi.is-weak { color: var(--red); }
+.rxsw-wifi.is-none { color: var(--muted); }
+.rxsw-ft-wifi.is-good { color: var(--green); }
+.rxsw-ft-wifi.is-weak { color: var(--red); }
+.rxsw-ft-wifi.is-none { color: var(--muted); }

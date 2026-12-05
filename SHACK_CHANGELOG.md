@@ -8,6 +8,42 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ---
 
+## 2026-12-05
+
+### RX antenna switch: joins the strongest access point (firmware cpl.14); Wi-Fi signal on both dashboards (Vue v68)
+
+Manoj: "the rx antenna switch when kept near the radio doesnt work., i think it connects to a distant ap.
+can we do the same we did for esp dial where it scans and connects to the strongest ap?" and then "can we
+also display strength on both dashboards?"
+
+**Firmware `5.0.2-cpl.14`** (`vu2cpl/vucg-antenna-switch` `3df9e04`, tag `v5.0.2-cpl.14`). The ESP8266
+Arduino core 3.1.2 builds against NONOS SDK 2.2.x, whose station config has no `all_channel_scan`: a join
+by name takes the first AP with that name the scan finds. With several UniFi APs on one name that can be a
+distant AP while a near one is in the same room. Same fix as the ESP Dial (esp-rs, 2026-11-25 /
+2026-12-01): before WiFiManager starts, `setup()` scans every channel and joins the strongest AP with the
+saved name by BSSID + channel, with one by-name retry; WiFiManager keeps a connection it finds (and its
+host-name reconnect rejoins the same pinned config). After 20 s without Wi-Fi `loop()` scans and joins
+again; every fourth try is by name. The BSSID is pinned with persistent off, so flash keeps only the name
+and password and **WIFI RESET** still erases them. `/state`, the MQTT state and the MQTT status carry
+`wifi`: `{bssid, ch, rssi, heard, pinned}`.
+
+Flashed OTA 18:34 IST (settings backed up first, identical afterwards; switch back in ~9 s on its antenna
+with AUTO on). First join: heard **3** APs with the name, pinned `6E:63:F8:17:B8:DA` ch 7 at −57 dBm, the
+same "2nd Floor" AP as before, so at its present spot that AP is the strongest. The test that matters is
+Manoj's: the switch powered up next to the radio. It does not roam while connected, so after moving it,
+power it off and on.
+
+**Dashboards (Vue v68, D1 `RX Antenna Panel`).** The state has carried `rssi` since cpl.1; the D1 footer
+printed it last on a 9.5 px line, the Vue card not at all. Both now show Wi-Fi bars at the right end of
+the header, by the ESP Dial's rule (4 bars to −65 dBm, 3 to −72, 2 to −80, 1 below; green to −70, white
+to −80, red below). D1 also prints the dBm there; the 330 px Vue card has room for bars only (with the
+number the summary lost its AUTO chip, 78 of 103 px). The footer now keeps "Wi-Fi −NN dBm · ch N" at its
+left in the same colour and clips the "updated · host · fw" text instead (on the Vue card the dBm used to
+be past the clip). Both elements have a fixed width, so the live chip and the summary don't move. The
+tooltip has the AP's BSSID and how many APs the switch heard. The ESP8266 reports 31 with no signal, so
+only negative values count; otherwise "—". Checked in `tools/dash_mock.py` (vucg repo) at −56, −76 and
+−84 dBm before deploying.
+
 ## 2026-12-03
 
 ### Fleet Monitor: the UberSDR box joins, CPU measured like btop, UberSDR "Host CPU" tile (Vue v67, `b1e7b47`)

@@ -12,7 +12,7 @@ const { createApp, ref, reactive, computed, watch, onMounted, onUnmounted } = Vu
 // load" from "code loaded but signal broken" without DevTools).
 // Bump this on every deploy that touches connection logic.
 // =====================================================================
-window.__shackBuild = 'v67 · 2026-12-03 Fleet Monitor rename; UberSDR Host CPU (whole box)';
+window.__shackBuild = 'v68 · 2026-12-05 RX antenna card: Wi-Fi signal at the switch';
 
 // =====================================================================
 // Station hardware config — which cards appear on the dashboard.
@@ -3883,6 +3883,9 @@ const RxSwitchCard = {
             <span v-if="st.auto && !st.ptt && !st.txLock" style="color:var(--accent);font-weight:600">AUTO</span>
           </template>
         </span>
+        <span v-if="st" class="rxsw-wifi" :class="wifi.cls" :title="wifi.tip">
+          <svg viewBox="0 0 15 11" width="15" height="11" aria-hidden="true"><rect v-for="b in wifi.bars" :key="b.x" :x="b.x" :y="11 - b.h" width="3" :height="b.h" :class="{ on: b.on }" /></svg>
+        </span>
       </div>
       <div class="card__body" :class="{ 'is-collapsed': !expanded }">
         <div v-if="!st" class="empty-row">Waiting for shack/rxswitch/state</div>
@@ -3914,7 +3917,8 @@ const RxSwitchCard = {
             </button>
           </div>
           <div class="rxsw-ft">
-            updated {{ updated }} · {{ st.host }}<template v-if="fw"> · fw {{ fw }}</template>
+            <span class="rxsw-ft-wifi" :class="wifi.cls" :title="wifi.tip">Wi-Fi {{ wifi.dbm === null ? '—' : wifi.dbm + ' dBm' }}<template v-if="wifi.ch"> · ch {{ wifi.ch }}</template></span>
+            <span class="rxsw-ft-r">updated {{ updated }} · {{ st.host }}<template v-if="fw"> · fw {{ fw }}</template></span>
           </div>
         </template>
       </div>
@@ -4013,6 +4017,23 @@ const RxSwitchCard = {
       return s.hb ? `${s.app} · ${Number(s.freq).toFixed(3)} MHz`
                   : (s.follow ? `no data from R${s.follow} (AUTO waits)` : 'no radio data (AUTO waits for the radio)');
     });
+    // v68: Wi-Fi signal at the switch (state.rssi; state.wifi since firmware cpl.14: bssid, ch,
+    // heard). The ESP Dial's rule: 4 bars to -65 dBm, 3 to -72, 2 to -80; green to -70, white
+    // to -80, red below. The ESP8266 reports 31 with no signal, so only negative values count.
+    const wifi = computed(() => {
+      const s = data.state;
+      const dbm = s && typeof s.rssi === 'number' && s.rssi < 0 ? s.rssi : null;
+      const w = s && s.wifi;
+      const n = dbm === null ? 0 : (dbm >= -65 ? 4 : (dbm >= -72 ? 3 : (dbm >= -80 ? 2 : 1)));
+      let tip = 'Wi-Fi signal at the switch: ' + (dbm === null ? 'not known' : dbm + ' dBm');
+      if (w && w.bssid) tip += `\nAccess point ${w.bssid} · channel ${w.ch}` + (w.heard ? ` · ${w.heard} APs with this name at its last scan` : '');
+      tip += '\nGreen to -70 dBm, white to -80, red below';
+      return {
+        dbm, tip, ch: w && w.ch ? w.ch : null,
+        cls: dbm === null ? 'is-none' : (dbm >= -70 ? 'is-good' : (dbm >= -80 ? '' : 'is-weak')),
+        bars: [3, 5, 7, 10].map((h, i) => ({ x: i * 4, h, on: i < n })),
+      };
+    });
     const updated = computed(() => data.ts ? new Date(data.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—');
     const fw = computed(() => data.fw);
 
@@ -4048,7 +4069,7 @@ const RxSwitchCard = {
     });
     onUnmounted(() => { if (timer) clearInterval(timer); });
     return { expanded, st, stale, offline, names, labels, ptrAngle, knum, why, usable, autoTip, radio, updated, fw, pend,
-             lockTip, radioBtns, setPort, setAuto, setRadio };
+             lockTip, radioBtns, wifi, setPort, setAuto, setRadio };
   }
 };
 

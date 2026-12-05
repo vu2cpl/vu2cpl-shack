@@ -204,7 +204,9 @@ FLEX-6600 (its own API, or TCI through AetherSDR). Click a name to select it. A 
 `shack/rxswitch/set/port` or `set/auto`, never retained. An R1 / R2 row under AUTO shows both radio inputs (name and MHz; the one AUTO follows is lit) and a click chooses which one AUTO follows (`set/radio`). The port names (`RX ANT 1`–`8`) come from the
 switch's own settings page. The buttons grey out while the radio's PTT is keyed or either radio reports TX, because the switch keeps
 its antenna then. A port unticked **in use** on the switch's Settings page (firmware cpl.11) is drawn faint and struck
-through and can't be selected. Original firmware and web UI (VUCG WiFi Antenna Switch) by VU2PTT; the MQTT additions are
+through and can't be selected. Since firmware cpl.14 (2026-12-05) the switch joins the strongest access point with
+the saved Wi-Fi name (it used to take the first one its scan found, sometimes a distant one), and both cards show its
+Wi-Fi signal: coloured bars in the header and "Wi-Fi −NN dBm · ch N" in the footer. Original firmware and web UI (VUCG WiFi Antenna Switch) by VU2PTT; the MQTT additions are
 by VU2CPL.
 
 ### Power Control (Tasmota fleet)
