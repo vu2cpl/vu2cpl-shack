@@ -184,7 +184,11 @@ Vue PowerCard (v69). It is one commit on purpose, and the state before it is tag
 **To bring them back** with their old topics: `git revert d1bb38f` (expect a small conflict on the Vue build stamp and the `?v=` cache-buster; take a new build number. Relabel the tiles in the same edit if the outlets get new
 jobs), push, then on the Pi `git pull && sudo systemctl restart nodered`. To use one under a **new topic**,
 copy powerstrip1's six nodes from the editor instead and change the topic. The Vue tile labels and the D1 tile labels
-are separate lists, so edit both.
+are separate lists, so edit both. **HA side (same evening):** the Radio dashboard's "Shack Power" grid lost its three
+strip-3 buttons (LZ1AQ, 1 LOOP, SDR Fan; 9 → 6 buttons and columns), and HA's Tasmota devices "Powerstrip 2" and
+"Power Strip 3" are **disabled** (`disabled_by: user`; no automation, script or other dashboard used them). To undo:
+Enable both devices (Settings → Devices) and restore `dashboard-193-radio-pre-ps23-20261207.json` from the private
+backup folder (the `-post-` file is the state after).
 
 **House-load Tasmota circuits** (same broker, `iot` account, IoT VLAN
 `192.168.30.x` — the other 4 of the 9 `iot` devices in MQTT_AUTH.md).

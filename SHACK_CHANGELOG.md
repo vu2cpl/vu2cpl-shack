@@ -38,6 +38,14 @@ add tiles on both dashboards. The strips' Tasmota configs (topics, `iot` login) 
 **Deployed** on the Pi at 21:19 IST: Node-RED started clean and serves v69. Not checked in a browser, because the
 dashboards need a sign-in.
 
+**Home Assistant** (on "ha updated?" and Manoj's "go ahead", with the dashboard's edit mode closed). HA's
+Tasmota integration still had both strips as devices ("Powerstrip 2", "Power Strip 3", 28 entities, all
+unavailable). No automation or script used them. The only dashboard use was three buttons in the Radio
+dashboard's "Shack Power" grid: LZ1AQ, 1 LOOP and SDR Fan, all on strip 3. Those three buttons were removed
+(9 → 6 buttons, columns 9 → 6), and both devices were disabled (`disabled_by: user`). Read back OK. Backups:
+`dashboard-193-radio-pre-ps23-20261207.json` / `-post-` in the private HA backup folder. Undo: Enable each
+device, restore the pre file.
+
 **Docs.** CLAUDE.md (hardware map, outlet count, tab node count), README, FORK_GUIDE (topic list + how to add a
 strip), REBUILD_PI (Tasmota checks and time-zone loops: 3 devices), MQTT_AUTH (9 Tasmotas, 7 connected),
 `vlan-setup/SECURITY-AUDIT.md` (strips marked spare).
