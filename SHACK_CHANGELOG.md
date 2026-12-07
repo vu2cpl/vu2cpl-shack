@@ -35,8 +35,8 @@ conflict on the build stamp and `?v=` is expected; take a new number), push, the
 `sudo systemctl restart nodered`. To use one under a new topic, copy powerstrip1's six nodes in the editor and
 add tiles on both dashboards. The strips' Tasmota configs (topics, `iot` login) were not touched.
 
-**Deployed** on the Pi at 21:19 IST: Node-RED started clean and serves v69. Not checked in a browser, because the
-dashboards need a sign-in.
+**Deployed** on the Pi at 21:19 IST: Node-RED started clean and serves v69. Manoj checked the Power card on `/ui` and
+`/shack` and the HA Radio dashboard: all fine.
 
 **Home Assistant** (on "ha updated?" and Manoj's "go ahead", with the dashboard's edit mode closed). HA's
 Tasmota integration still had both strips as devices ("Powerstrip 2", "Power Strip 3", 28 entities, all
