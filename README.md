@@ -78,7 +78,7 @@ bridge, because the DXCC Tracker tab has been disabled since 2026-08-27.
 | Radio | FlexRadio FLEX-6600, RGO One, Icom IC-705 |
 | Amplifier | SPE Expert 1.5 KFA |
 | Antennas | Hex beam, 160 m inverted-L, 6 m LFA Yagi, Beverage / N6RK / K9AY receive (through an RA0SMS 8:1 RX antenna switch) |
-| Power | 21 Tasmota-controlled outlets across 5 shack devices, plus 4 house-load Tasmota circuits (FF/GF load, dryer-kitchen, utility — HA's load-shedding relays — battery-SOC since 2026-05, and grid-loss overload shedding of utility + dryer-kitchen added 2026-10-19, all grid-loss shedding off since 2026-10-25 — toggleable from the Power card) |
+| Power | 10 Tasmota-controlled outlets across 3 shack devices (two more strips disconnected 2026-12-07 and kept as spares), plus 4 house-load Tasmota circuits (FF/GF load, dryer-kitchen, utility — HA's load-shedding relays — battery-SOC since 2026-05, and grid-loss overload shedding of utility + dryer-kitchen added 2026-10-19, all grid-loss shedding off since 2026-10-25 — toggleable from the Power card) |
 | Solar | Deye SG0*LP3 LV 3-phase hybrid inverter, read locally via its Solarman WiFi logger (no cloud, no Home Assistant in the path) |
 | Power meter | Telepost LP-700 (USB HID, owned by `lp700-server` on the Pi) |
 | Rotator | Yaesu (rotates past 360° into an overlap zone) behind an Idiom Press Rotor-EZ / DCU-1 serial interface |

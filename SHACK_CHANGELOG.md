@@ -8,6 +8,42 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ---
 
+## 2026-12-07
+
+### Power: powerstrip2 and powerstrip3 removed from the flows and both dashboards (kept as spares)
+
+Manoj: "we can remove powerstrip 2 and 3 from all flows", "lz1aq, single loop and sdr fan is connected
+through another source", "i have disconnected both", then "go ahead, update vlan-setup too. make it a
+reversible action and also 2 and 3 can be later utilised as spare powerstrips."
+
+**Flows (`d1bb38f`).** 12 nodes off the All Power Strips tab, six per strip: `Start: powerstripN` (once at
+2.5 s), `Poll 30s: powerstripN`, `Poll powerstripN` (empty `cmnd/powerstripN/POWER1..5` to the shared
+`MQTT Publish`), the `stat/powerstripN/+` and `tele/powerstripN/STATE` mqtt-ins, and `Parse powerstripN`
+(its output was not wired to anything). No other node referenced them. The shared `MQTT Publish` and
+`Power State → Dashboard` nodes stay. `power_states` is memory-scoped, so the restart cleared the old
+strip 2/3 keys. Node count 634 → 622 (tab 67 → 55); `flows_guard` OK.
+
+**D1 `/ui`.** Power Control Panel: the 10 strip 2/3 tiles and their 6 `topicMap` lines removed. Two rows of
+five now (powerstrip1; Flex ON, Flex PTT, Relay3, Relay4, 16A Master), template height 7 → 4.
+
+**Vue `/shack` (v69).** PowerCard `plugs` down from 20 to 10, `plugRows` from 4 rows to 2, collapsed header
+count x/10. Build stamp and `?v=` cache-buster 69.
+
+**Reversible.** The code change is the single commit `d1bb38f`, and the state before it is tagged
+`pre-ps23-removal-20261207`. To bring the strips back under their old topics: `git revert d1bb38f` (a small
+conflict on the build stamp and `?v=` is expected; take a new number), push, then on the Pi `git pull` and
+`sudo systemctl restart nodered`. To use one under a new topic, copy powerstrip1's six nodes in the editor and
+add tiles on both dashboards. The strips' Tasmota configs (topics, `iot` login) were not touched.
+
+**Deployed** on the Pi at 21:19 IST: Node-RED started clean and serves v69. Not checked in a browser, because the
+dashboards need a sign-in.
+
+**Docs.** CLAUDE.md (hardware map, outlet count, tab node count), README, FORK_GUIDE (topic list + how to add a
+strip), REBUILD_PI (Tasmota checks and time-zone loops: 3 devices), MQTT_AUTH (9 Tasmotas, 7 connected),
+`vlan-setup/SECURITY-AUDIT.md` (strips marked spare).
+
+---
+
 ## 2026-12-05
 
 ### RX antenna switch: joins the strongest access point (firmware cpl.14); Wi-Fi signal on both dashboards (Vue v68)

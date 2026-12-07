@@ -73,7 +73,7 @@ Node-RED shack automation running on Raspberry Pi 4B. Controls and monitors:
 - SPE Expert 1.5 KFA amplifier
 - Yaesu rotator (rotates past 360° into an overlap zone; end stop at South) behind an Idiom Press Rotor-EZ / DCU-1 serial interface
 - Telepost LP-700 power/SWR meter (via [VU3ESV/LP-700-Server](https://github.com/VU3ESV/LP-700-Server) WebSocket gateway on port 8089)
-- 21 Tasmota-controlled power outlets across 5 devices
+- 10 Tasmota-controlled power outlets across 3 devices (powerstrip2/3 disconnected 2026-12-07, kept as spares)
 - Lightning protection (Open-Meteo + AS3935 sensor)
 - DX cluster monitoring and DXCC alerting
 - Raspberry Pi fleet monitoring
@@ -132,7 +132,7 @@ git push
 | Fleet Monitor (was "RPi Fleet Monitor" until 2026-12-03) | `d5fec2fea3dd37f4` | 30 | `f8d1f7eb7403a442` ("Fleet Monitor") |
 | Internet and network monitor | `b05f8c028b368ae9` | 30 | `f10110e00bae2689` |
 | Lightning Antenna Protector | `75e2cac8ab96f556` | 92 | `8b723cd03854ac2c` |
-| All Power Strips | `b76a5310767803b4` | 60 | `vu2cpl_grp_power` |
+| All Power Strips | `b76a5310767803b4` | 55 | `vu2cpl_grp_power` |
 | DXCC Tracker | `d110d176c0aad308` | 77 | `grp_dxcc_stats` — **tab `disabled` since 2026-08-27** (operator choice; Vue card hidden via `CARDS.dxcc:false` in the same commit). Clusters, Club Log refresh, `/dxcc/*` endpoints, Telegram alerts, and the HA bridge all stop while disabled; nothing deleted |
 | DXCA | `dxca_status_tab` | 4 | — (no Dashboard 1 group). Added 2026-11-07: `mqtt in shack/dxca/spots/status/#` → `Build DXCA state for Vue` (flow ctx `dxca_server`/`dxca_user`; 10 s tick re-emits) → link out `vue_lo_dxca` → Vue topic `dxca` (`DXCACard`, `CARDS.dxca`). Read-only; DXCA itself (.109, ≥ v2.24.1) publishes the topics. |
 | UberSDR | `ubersdr_tab` | 13 | `ubersdr_grp` (on Shack Monitoring tools) |
@@ -170,13 +170,21 @@ their old IDs (`dd11372f9c492be8`, `tab_ui_dxcc`) no longer exist.
 | | POWER3 | UberSDR box (since 2026-07-31; was spare "Plug 3") |
 | | POWER4 | Plug 4 |
 | | POWER5 | **Antenna switch** (lightning) |
-| `powerstrip2` | POWER1-5 | General outlets |
-| `powerstrip3` | POWER1 | LZ1AQ Loop |
-| | POWER2-5 | General outlets |
+| `powerstrip2` | — | **Spare, disconnected since 2026-12-07.** Not in the flows or on either dashboard. Tasmota config kept (topic `powerstrip2`, `iot` login, last at `192.168.30.137` on the IoT VLAN) |
+| `powerstrip3` | — | **Spare, disconnected since 2026-12-07.** Same as powerstrip2 (last at `192.168.30.242`). It fed the LZ1AQ loop, Single Loop and SDR fan, which now run from another supply |
 | `4relayboard` | POWER1 | **Flex Radio ON** (lightning) |
 | | POWER2 | Flex PTT |
 | | POWER3-4 | Spare relays |
 | `16Amasterswitch` | POWER1 | 16A mains (energy monitoring, TelePeriod=30s) |
+
+**Spare strips (powerstrip2/3), removed 2026-12-07 (`d1bb38f`).** Manoj disconnected both. That commit removed
+their 12 nodes from the All Power Strips tab (per strip: start + 30 s poll injects, `Poll`, `stat/<dev>/+` and
+`tele/<dev>/STATE` mqtt-ins, `Parse`) and their 10 tiles from the D1 Power Control Panel (height 7 → 4) and the
+Vue PowerCard (v69). It is one commit on purpose, and the state before it is tagged `pre-ps23-removal-20261207`.
+**To bring them back** with their old topics: `git revert d1bb38f` (expect a small conflict on the Vue build stamp and the `?v=` cache-buster; take a new build number. Relabel the tiles in the same edit if the outlets get new
+jobs), push, then on the Pi `git pull && sudo systemctl restart nodered`. To use one under a **new topic**,
+copy powerstrip1's six nodes from the editor instead and change the topic. The Vue tile labels and the D1 tile labels
+are separate lists, so edit both.
 
 **House-load Tasmota circuits** (same broker, `iot` account, IoT VLAN
 `192.168.30.x` — the other 4 of the 9 `iot` devices in MQTT_AUTH.md).

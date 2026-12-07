@@ -50,7 +50,7 @@ After this guide is complete:
   readouts — skip any you don't have without editing anything.
 - **DXCC tracker** — real-time cluster spots → entity classification
   via Club Log → Telegram alerts for new DXCC / band / mode.
-- **Power control** — 21 Tasmota outlets across 5 devices, energy
+- **Power control** — 10 Tasmota outlets across 3 devices, energy
   monitoring, scheduled auto-off (rotator).
 - **Solar conditions** — NOAA scales, F10.7, geomagnetic, MUF/foF2,
   GOES X-ray flux.
@@ -436,11 +436,16 @@ The default flow expects these Tasmota MQTT topics:
 
 ```
 stat/powerstrip1/POWER1..5
-stat/powerstrip2/POWER1..5
-stat/powerstrip3/POWER1..5
 stat/4relayboard/POWER1..4
 stat/16Amasterswitch/POWER1
 ```
+
+Need more strips? Until 2026-12-07 the flow also had `powerstrip2` and
+`powerstrip3`. Commit `d1bb38f` removed them, and it shows every node and
+dashboard line one strip needs: six nodes on the All Power Strips tab, five
+tiles in the D1 Power Control Panel, and five entries in the Vue PowerCard's
+`plugs` list. Copy powerstrip1's six nodes in the editor and change the topic,
+or `git revert d1bb38f` to get both strips back.
 
 For each of YOUR Tasmota devices:
 
