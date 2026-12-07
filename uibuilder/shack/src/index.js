@@ -12,7 +12,7 @@ const { createApp, ref, reactive, computed, watch, onMounted, onUnmounted } = Vu
 // load" from "code loaded but signal broken" without DevTools).
 // Bump this on every deploy that touches connection logic.
 // =====================================================================
-window.__shackBuild = 'v68 · 2026-12-05 RX antenna card: Wi-Fi signal at the switch';
+window.__shackBuild = 'v69 · 2026-12-07 Power card: powerstrip2/3 removed (spares)';
 
 // =====================================================================
 // Station hardware config — which cards appear on the dashboard.
@@ -2155,7 +2155,7 @@ const PowerCard = {
 
       <div class="card__body" :class="{ 'is-collapsed': !expanded }">
 
-        <!-- Plugs in 4 rows of 5 (last row merges 4relay + 16A) -->
+        <!-- Plugs in 2 rows of 5 (second row merges 4relay + 16A) -->
         <div class="plug-grid">
           <template v-for="(row, ri) in plugRows" :key="ri">
             <button v-for="p in row" :key="p.topic"
@@ -2335,23 +2335,15 @@ const PowerCard = {
     const expanded = ref(false);
     const state = reactive({ power: {}, energy: null, rotatorTimerEnd: null });
 
-    // All 20 outlets, ordered to match the existing /ui layout
+    // All 10 outlets, ordered to match the existing /ui layout.
+    // powerstrip2/3 removed 2026-12-07 (disconnected, kept as spares):
+    // revert the commit after tag pre-ps23-removal-20261207 to bring them back.
     const plugs = [
       { topic:'cmnd/powerstrip1/POWER1', label:'13.8V SMPS' },
       { topic:'cmnd/powerstrip1/POWER2', label:'Rotator' },
       { topic:'cmnd/powerstrip1/POWER3', label:'UberSDR' },
       { topic:'cmnd/powerstrip1/POWER4', label:'Plug4' },
       { topic:'cmnd/powerstrip1/POWER5', label:'Antenna' },
-      { topic:'cmnd/powerstrip2/POWER1', label:'Plug1' },
-      { topic:'cmnd/powerstrip2/POWER2', label:'Plug2' },
-      { topic:'cmnd/powerstrip2/POWER3', label:'Plug3' },
-      { topic:'cmnd/powerstrip2/POWER4', label:'Plug4' },
-      { topic:'cmnd/powerstrip2/POWER5', label:'USB2' },
-      { topic:'cmnd/powerstrip3/POWER1', label:'LZ1AQ' },
-      { topic:'cmnd/powerstrip3/POWER2', label:'Single Loop' },
-      { topic:'cmnd/powerstrip3/POWER3', label:'SDR Fan' },
-      { topic:'cmnd/powerstrip3/POWER4', label:'PLUG4' },
-      { topic:'cmnd/powerstrip3/POWER5', label:'USB3' },
       { topic:'cmnd/4relayboard/POWER1', label:'Flex ON' },
       { topic:'cmnd/4relayboard/POWER2', label:'Flex PTT' },
       { topic:'cmnd/4relayboard/POWER3', label:'Relay3' },
@@ -2359,9 +2351,8 @@ const PowerCard = {
       { topic:'cmnd/16Amasterswitch/POWER1', label:'16A Mains', master: true }
     ];
 
-    // Explicit row layout — 4 rows of 5 buttons each.
-    // Row 1: powerstrip1 (5)  ·  Row 2: powerstrip2 (5)
-    // Row 3: powerstrip3 (5)  ·  Row 4: 4relayboard (4) + 16Amasterswitch (1)
+    // Explicit row layout — 2 rows of 5 buttons each.
+    // Row 1: powerstrip1 (5)  ·  Row 2: 4relayboard (4) + 16Amasterswitch (1)
     const plugRows = computed(() => {
       const byDev = {};
       plugs.forEach(p => {
@@ -2370,8 +2361,6 @@ const PowerCard = {
       });
       return [
         byDev['powerstrip1']    || [],
-        byDev['powerstrip2']    || [],
-        byDev['powerstrip3']    || [],
         [...(byDev['4relayboard'] || []), ...(byDev['16Amasterswitch'] || [])]
       ];
     });
