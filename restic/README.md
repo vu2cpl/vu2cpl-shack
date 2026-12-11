@@ -68,7 +68,10 @@ The DS710+ runs **Debian 13 + OpenMediaVault 8** since 2026-10-16 (DSM 5.2 befor
   (an `/etc/fstab` line outside OMV's block), so every DSM-era path still holds.
 - **User:** `nasadmin`, uid 1024 / gid 100 (`users`) = DSM's `admin`, so the repository files kept their
   owner. OMV reserves the name `admin` for its web UI.
-- **Binary:** the same rest-server v0.14.0, copied to `/usr/local/bin/rest-server`.
+- **Binary:** rest-server **v0.15.0** at `/usr/local/bin/rest-server` since 2026-12-11 (v0.14.0 before, kept as
+  `/usr/local/bin/rest-server-0.14.0` for rollback). Upgrade: download the release's `linux_amd64` tarball +
+  `SHA256SUMS` + `SHA256SUMS.asc`, check the signature (restic key `CF8F18F2844575973F79D4E191A6868BD3F7A907`) and
+  the checksum, then as `vu2cpl` (the NAS sudoer) `install -m 755` it over the old one and restart both units.
 - **Config:** unchanged in `/volume1/homes/admin/rest-server/` (`public.crt`, `private.key`,
   `users.htpasswd`, `maint.htpasswd`). The DSM-era `rest-server.sh`, logs and pid files there are unused.
 - **Control:** two systemd units from `nas-debian/`, `rest-server-backup.service` (`:9900`,
