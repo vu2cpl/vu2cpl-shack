@@ -42,7 +42,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export RESTIC_CACHE_DIR="$HOME/.cache/restic"
 
 ENV_FILE="$HOME/.config/vu2cpl-shack.env"
-HOSTS="ubersdr macmini-server"
+HOSTS="ubersdr macmini-server manojnuc"
 NAS=192.168.1.101:9901
 KEEP=(--keep-daily 7 --keep-weekly 5 --keep-monthly 12)
 

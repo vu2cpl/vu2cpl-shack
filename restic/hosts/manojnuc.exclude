@@ -1,0 +1,4 @@
+# Host-only excludes for manojnuc (192.168.1.211)
+# Live InfluxDB data: a file copy of a running database is not a usable backup.
+# backup-dumps.sh writes an `influx backup` into the dump dir instead.
+/var/lib/docker/volumes/monitoring_influx-data

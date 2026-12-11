@@ -12,7 +12,8 @@
 #
 # Each run:
 #   1. dumps the MariaDB containers listed in DB_DUMPS (their live data dirs are excluded — a file copy
-#      of a running database is not a usable backup), checks the Immich nightly dump is fresh;
+#      of a running database is not a usable backup), checks the Immich nightly dump is fresh, and runs
+#      PRE_BACKUP (a host script that writes its own dumps) if set;
 #   2. restic backup of BACKUP_PATHS (one file system per path, so /proc, /snap etc. are never crossed);
 #   3. retained MQTT status on shack/backup/<host>, Telegram only on failure/warning and on recovery.
 #
@@ -36,6 +37,7 @@ BACKUP_PATHS="/"
 EXCLUDE_FILES="/etc/restic/exclude-common.txt"
 DB_DUMPS=""
 IMMICH_DUMP_DIR=""
+PRE_BACKUP=""
 GOMAXPROCS=2
 ENV_FILE=/home/manoj/.config/vu2cpl-shack.env
 MQTT_HOST=192.168.1.169
@@ -118,6 +120,17 @@ done
 if [ -n "$IMMICH_DUMP_DIR" ]; then
     newest=$(find "$IMMICH_DUMP_DIR" -maxdepth 1 -name 'immich-db-backup-*.sql.gz' -mmin -1560 2>/dev/null | head -1)
     [ -n "$newest" ] || WARN+=("no Immich DB dump newer than 26 h in $IMMICH_DUMP_DIR")
+fi
+
+# PRE_BACKUP = a host script that writes its own consistent dumps into $DUMP_DIR (it gets the dir as $1),
+# e.g. manojnuc's InfluxDB + SQLite dumps. A failure is a warning; the backup still runs.
+if [ -n "$PRE_BACKUP" ]; then
+    if "$PRE_BACKUP" "$DUMP_DIR" > "$STATE_DIR/pre-backup.log" 2>&1; then
+        log "pre-backup ok: $(tail -1 "$STATE_DIR/pre-backup.log")"
+    else
+        WARN+=("pre-backup $PRE_BACKUP failed: $(tail -2 "$STATE_DIR/pre-backup.log" | tr '\n' ' ' | cut -c1-200)")
+        log "pre-backup FAILED"
+    fi
 fi
 
 # ---- 2. backup --------------------------------------------------------------------------------

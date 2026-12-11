@@ -10,6 +10,7 @@ Set up 2026-10-14 to replace UrBackup, which was uninstalled the same day.
 |---|---|---|---|
 | ubersdr (192.168.1.109) | `/volume1/Backups/restic/ubersdr` | 01:30 | whole root + `/boot/efi`; Wavelog DB dump |
 | macmini-server | `/volume1/Backups/restic/macmini-server` | 03:30 | whole root, `/boot`, `/boot/efi`, Immich library (`/mnt/immich`); ALPA-replica DB dump |
+| manojnuc (192.168.1.211, monitoring NUC, since 2026-12-11) | `/volume1/Backups/restic/manojnuc` | 02:30 | whole root, `/boot`, `/boot/efi`; dumps of InfluxDB (`influx backup`) and the Uptime Kuma + Grafana SQLite files (live InfluxDB volume excluded) |
 | Mac (maintenance only) | — | Sun 10:30 | `forget --prune` + a rotating `check` of every repository |
 | Mac → ubersdr HDD (second copy) | `/mnt/backups/restic/<host>` on `.109`'s 1 TB disk | 05:30 | `restic copy` of both repositories; Sundays also prune + check |
 | Mac → Google Drive (off-site copy) | `shack-restic/<host>` in Manoj's Google Drive (rclone remote `gdrive-restic`) | 06:30 | `restic copy` of both repositories; Sundays check, first Sunday of the month prune + 1/12 data check |
@@ -106,6 +107,10 @@ and GPG-verified against restic's release key `CF8F18F2844575973F79D4E191A6868BD
    On macmini-server, Immich writes its own DB dump to `/mnt/immich/backups` at 07:30 IST (02:00 UTC),
    so the 03:30 run carries a dump from about 19.5 h earlier. The script warns if the newest is more
    than 26 h old.
+   **`PRE_BACKUP`** (since 2026-12-11) names a host script that writes its own consistent dumps into
+   `/var/backups/restic-dumps/` (it gets the dir as `$1`); a failure is a warning and the backup still runs.
+   Only manojnuc sets it: `/opt/monitoring/backup-dumps.sh` (source `~/projects/intel_nuc/backup-dumps.sh`)
+   writes `influxdb/`, `kuma.db` and `grafana.db`, about 2 s.
 2. **Backup.** `restic backup` of `BACKUP_PATHS` with `--one-file-system`, using `exclude-common.txt`
    plus `hosts/<host>.exclude`.
    - Excluded: Docker image layers, caches, snaps, Immich thumbnails and transcodes, Plex metadata,
@@ -298,6 +303,11 @@ against this box's repository; from a box that access is append-only. `restic-ba
 test Telegram message.
 
 ## Restoring
+
+**manojnuc, 2026-12-11:** first snapshot `bcaf3599` (4.4 GiB, 341 s). On-box restore of `/etc/hostname`,
+`/etc/fstab`, `/opt/monitoring/compose.yaml`, `mqtt.conf` = live by sha256; restored `kuma.db` and `grafana.db`
+pass `integrity_check` (37 Kuma monitors), the InfluxDB backup set is complete. The Mac's `restic-maint` lists it.
+Its `.109` and Google Drive copies start with the next 05:30 / 06:30 runs (initialised automatically).
 
 **Last tested 2026-10-15:** on-box restores on both boxes, and a Mac restore of 25 random Immich
 originals, all matched live by sha256 (SHACK_CHANGELOG 2026-10-15). The `.109` copy was tested 2026-10-17 and the
