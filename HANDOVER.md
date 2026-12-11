@@ -212,6 +212,7 @@ Prior handover tip: `98daacb` (Pi-committed) — VU2CPL cluster reverted to port
 
 | Day | Area | What changed |
 |-----|------|--------------|
+| 12-11 | **NAS rebooted onto kernel 6.12.121; Cruzer spare re-cloned** | Manoj: "yes, reboot it now". 17:18 reboot (pending since the 09-12 kernel/glibc/dbus updates), up in ~80 s: rest-server, smbd, md2 [UU], /volume1 OK, `nas-grub-native --check` OK. Cruzer (…6472) re-cloned live 17:22-17:25 (OMV 8.8.2-1, rest-server 0.15.0, quiet-mdcheck `nas-md-alert`, kernel 6.12.121), native core + modules verified. USB HDD spare still 10-17. |
 | 12-11 | **restic: NAS rest-server 0.15.0, Mac restic 0.20.0** | GPG- and checksum-verified rest-server swapped in (0.14.0 kept beside it), Mac via brew; .109 / macmini-server stay on Ubuntu's 0.18.1 (Manoj). Read via :9901 OK for all three repos; :9900 still append-only (DELETE 403). |
 | 12-09 | **Off-grid overload shedding back on (R and Y)** | `grid_loss_escalate` re-enabled without GF_LOAD in `circuit_phase`: R → Dryer Kitchen, Y → Utility, 4500 W / 5 s, off grid only; staggered restore on. Phases checked from 7 days of data. |
 | 12-09 | **Dryer plug: replacement coming** | Later the same day: the heat was a fault inside the old plug, so a replacement goes back on for load balancing. The first replacement's metering read low; it is being exchanged. |

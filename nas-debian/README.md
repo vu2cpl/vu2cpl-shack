@@ -127,7 +127,7 @@ running root the script now also checks every non-empty `*.mod`/`*.lst` in `/usr
 modules, never touches the boot sector). `--check` fails on stale modules too. `fdt.lst` is empty and
 `grub-install` doesn't copy it, so empty files are skipped. In `DISK UUID` mode (a spare) it only prints a
 note: mount the spare and run `grub-install --target=i386-pc --no-bootsector --boot-directory=MNT/boot DISK`.
-The Cruzer's modules were synced at its 2026-12-01 re-clone; the USB HDD spare's are still from 2026-10-17.
+The Cruzer's modules were synced at its 2026-12-11 re-clone; the USB HDD spare's are still from 2026-10-17.
 **Spares:** the Cruzer (…6472) got the native core, the tool, the apt hook and the emptied
 `install_devices` at 14:12 (its system is the 09:22 sync; boot-sector backup `/root/cruzer-mbr-gap-20261017.img`
 on the Ultra Fit); not boot-tested since. Same fs UUID as the Ultra Fit, so never both in at boot. The USB HDD (WD
@@ -169,8 +169,8 @@ The spare is the SanDisk **Cruzer Fit** (serial …6472, kept in the drawer with
 It holds the original 2026-10-16 13:02 install: `sdX1` root plus an unused swap partition `sdX5`.
 Its root filesystem has the **same UUID** as the Ultra Fit's (`c6160f5b…`), so it can boot in its
 place, and the two must never be in at boot together. Re-clone it after any real change to the
-system. Last re-cloned **2026-12-01 13:45** (Debian 13.8, OMV 8.8.0-2, kernel 6.12.118, grub deb13u4,
-the module-syncing `nas-grub-native`; native core + modules verified; 4 min 16 s).
+system. Last re-cloned **2026-12-11 17:25** (after a clean reboot onto kernel 6.12.121; OMV 8.8.2-1,
+rest-server 0.15.0, the quiet-mdcheck `nas-md-alert`; native core + modules verified; 2 min 8 s).
 
 Live, with no downtime, on the running NAS (plug the Cruzer in *after* boot):
 
