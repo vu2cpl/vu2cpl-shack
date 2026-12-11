@@ -8411,7 +8411,7 @@
         "type": "function",
         "z": "b76a5310767803b4",
         "name": "Parse Solar Inverter",
-        "func": "// shack/solar/inverter \u2014 retained JSON from solar_inverter_mqtt.py (1-min cron on this Pi).\n// Reads the Deye SG0*LP3 hybrid via its Solarman logger (192.168.30.193).\nvar p = msg.payload;\nif (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { return null; } }\nif (!p || typeof p !== 'object' || p.batt_soc === undefined) return null;\nreturn { topic: 'energy/solar', payload: p };\n",
+        "func": "// shack/solar/inverter \u2014 retained JSON from solar_inverter_mqtt.py (1-min cron on this Pi).\n// Reads the Deye SG0*LP3 hybrid via its Solarman LSW-5 logger (192.168.30.164; LSW-3 at .193 until 2026-12-11).\nvar p = msg.payload;\nif (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { return null; } }\nif (!p || typeof p !== 'object' || p.batt_soc === undefined) return null;\nreturn { topic: 'energy/solar', payload: p };\n",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
