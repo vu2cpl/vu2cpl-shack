@@ -147,7 +147,7 @@ The WAN forward covers 4991–4995 TCP+UDP for SmartLink.
 | gpsntp `.158` | 123 | UDP | NTP (stratum 1, GPS + PPS) |
 | NAS `.101` | 9900 | TCP | restic rest-server, append-only |
 | NAS `.101` | 9901 | TCP | restic rest-server for the Mac |
-| Deye logger `192.168.30.193` | 8899 | TCP | Solarman V5 (inverter registers) |
+| Deye logger `192.168.30.164` | 8899 | TCP | Solarman V5 (inverter registers) |
 | Smarteefi boards (IoT VLAN) | 10201 | UDP | Poll and switch commands (unicast from HA) |
 | Smarteefi boards (IoT VLAN) | 8890 | UDP | Push broadcast. It can't cross the VLAN, so HA doesn't receive it |
 | Icom radio `.237` | 50001 | UDP | Icom remote control (WAN-forwarded) |
@@ -202,7 +202,7 @@ Same entries as sections 1–8, one row per app and port. `WAN forward` = the Un
 | chrony | 323 | UDP | UberSDR box `.109` | command port, localhost only |
 | codecserver | 1073 | TCP | UberSDR box `.109` | OpenWebRX+ digital voice |
 | CUPS | 631 | TCP | noderedpi4 `.169` | localhost only, OS default |
-| Deye / Solarman logger | 8899 | TCP | `192.168.30.193` (IoT VLAN) | inverter registers, Solarman V5 |
+| Deye / Solarman logger | 8899 | TCP | `192.168.30.164` (IoT VLAN) | inverter registers, Solarman V5 |
 | DX cluster: KIEL `db0sue.de` | 8000 | TCP | internet | outbound, DXCC tab |
 | DX cluster: N2WQ `cluster.n2wq.com` | 8300 | TCP | internet | outbound, DXCC tab |
 | DX cluster: VU24DX `vu24dx.ddns.net` | 7300 | TCP | internet | outbound, RBN tab (VU24DX-1) |
@@ -340,7 +340,7 @@ Same entries, sorted by port number (a range sorts by its first port).
 | 8883 | TCP | Mosquitto (MQTT) | noderedpi4 `.169` | MQTT over TLS |
 | 8888 | TCP | spe-remote | noderedpi4 `.169` | SPE WebSocket `/ws` + web UI |
 | 8890 | UDP | Smarteefi | Smarteefi boards (IoT VLAN) | push broadcast, doesn't cross the VLAN |
-| 8899 | TCP | Deye / Solarman logger | `192.168.30.193` (IoT VLAN) | inverter registers, Solarman V5 |
+| 8899 | TCP | Deye / Solarman logger | `192.168.30.164` (IoT VLAN) | inverter registers, Solarman V5 |
 | 8901 | TCP | UberSDR | UberSDR box `.109`, WAN forward | public page "VU2CPL WebSDR" |
 | 9001 | TCP | Mosquitto (MQTT) | noderedpi4 `.169` | MQTT over WebSocket |
 | 9007 | UDP | AetherSDR | Mac mini | Antenna Genius / ShackSwitch discovery |

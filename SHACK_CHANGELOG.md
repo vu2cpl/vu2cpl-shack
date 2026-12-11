@@ -8,6 +8,12 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ---
 
+## 2026-12-11
+
+**Inverter logger swapped to a Solarman LSW-5 (2026-12-11).** SN 1143876862, MAC `74:e9:d8:9a:44:c8`, fixed IP **192.168.30.164** (UniFi wouldn't release .193 from the old stick). HA's Solarman integration now points at .164; `solar_inverter_mqtt.py` / `solar_phases_mqtt.py` on noderedpi4 have the new IP and serial. The old LSW-3 (2924751994) is a spare. Details: power-management HANDOVER.
+
+---
+
 ## 2026-12-09
 
 **Evening: off-grid overload shedding back on, R and Y only.** On Manoj's OK, HA's `grid_loss_escalate` (off since 25 Oct) is on again with GF_LOAD removed from its circuit list: a phase above 4500 W for 5 s off grid sheds Dryer Kitchen on R or Utility on Y; B only gets a Telegram. The staggered restore is on with it. Full record: power-management `docs/load-shedding.md`.

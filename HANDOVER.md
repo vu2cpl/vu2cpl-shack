@@ -1,8 +1,10 @@
 # Session Handover — VU2CPL Shack
 
-**Period:** 2026-05-01 → 2026-12-09
+**Period:** 2026-05-01 → 2026-12-11
 **Operator:** Manoj VU2CPL · MK83TE · Bengaluru
-**Last commit at handover:** **Dryer plug: removal reversed, replacement coming (2026-12-09, docs only).** Update later 2026-12-09: the fault was inside the plug (something loose; socket and pins checked good), so the "no smart switch" decision is reversed and a replacement plug is coming. The first replacement read ~21 % low on voltage and ~35 % low on power and is being exchanged; it is out of Smart Life and HA again. When the exchange unit is paired it takes back `switch.clothes_dryer_socket_1` / `sensor.clothes_dryer_*`. Restoring the dryer shed stays Manoj's call. Details: power-management HANDOVER (`953dd9b`).
+**Last commit at handover:** **Inverter logger swapped to a Solarman LSW-5 (2026-12-11).** SN 1143876862, MAC `74:e9:d8:9a:44:c8`, fixed IP **192.168.30.164** (UniFi wouldn't release .193 from the old stick). HA's Solarman integration now points at .164; `solar_inverter_mqtt.py` / `solar_phases_mqtt.py` on noderedpi4 have the new IP and serial. The old LSW-3 (2924751994) is a spare. Details: power-management HANDOVER.
+
+Prior handover tip: **Dryer plug: removal reversed, replacement coming (2026-12-09, docs only).** Update later 2026-12-09: the fault was inside the plug (something loose; socket and pins checked good), so the "no smart switch" decision is reversed and a replacement plug is coming. The first replacement read ~21 % low on voltage and ~35 % low on power and is being exchanged; it is out of Smart Life and HA again. When the exchange unit is paired it takes back `switch.clothes_dryer_socket_1` / `sensor.clothes_dryer_*`. Restoring the dryer shed stays Manoj's call. Details: power-management HANDOVER (`953dd9b`).
 
 Prior handover tip: **Clothes dryer plug removed for good; its shed automation deleted (2026-12-09, docs only).** The Tuya 16 A plug on the dryer got hot while the dryer ran (about 11 A), so Manoj took it out, deleted it in Smart Life and decided on no smart switch on the dryer. HA dropped its 8 entities. On his OK: the disabled `grid_loss_shed_geysers` ("Grid loss: shed clothes dryer", off since 2026-10-25) was deleted from HA after a backup (`~/Documents/Tech/vu2cpl-ha-backups/automation-grid_loss_shed_geysers-pre-delete-20261209.json`), and the Kindle dashboard lost its Clothes dryer tile. No behaviour change: the shed was already off. Details: power-management `docs/load-shedding.md` (`f46c650`). No flow or dashboard change in this repo.
 

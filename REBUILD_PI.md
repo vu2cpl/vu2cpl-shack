@@ -489,7 +489,7 @@ sudo visudo -c                            # must print "parsed OK"
 crontab -l | grep monitor.sh              # one line expected
 
 # Solar inverter telemetry cron (every minute; reads the Deye hybrid via
-# its Solarman logger 192.168.30.193:8899 → retained shack/solar/inverter)
+# its Solarman logger 192.168.30.164:8899 (LSW-5 since 2026-12-11) → retained shack/solar/inverter)
 (crontab -l 2>/dev/null | grep -v 'solar_inverter_mqtt' ; \
  echo '* * * * *  /usr/bin/python3 /home/vu2cpl/solar_inverter_mqtt.py') | crontab -
 
