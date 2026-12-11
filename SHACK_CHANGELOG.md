@@ -10,6 +10,8 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-11
 
+**Broker: new read-only account `telegraf` for the monitoring NUC (2026-12-11).** Telegraf on manojnuc (192.168.1.211, the second Intel NUC; Uptime Kuma + InfluxDB + Grafana, notes in `~/projects/intel_nuc/README.md`) now stores the shack's MQTT metrics in InfluxDB for history graphs: gpsntp chrony, solar inverter/phases, mains monitor, WAN, Flex, SPE, LP-700, RBN, OpenWebRX listeners, UberSDR noise floor + system counters, and the `rpi/+/{cpu,temp,mem,disk}` telemetry. aclfile block `user telegraf`: `topic read` on `shack/#`, `rpi/#`, `ubersdr/#`, `lightning/#`, nothing writable. Password made by a one-liner Manoj ran on the Mac (piped into `mosquitto_passwd`, written to the NUC's `/opt/monitoring/.env`, never printed). Backups `aclfile.bak-20261211-150305`, `passwd.bak-20261211-150305`; `systemctl reload mosquitto`, no client dropped. Verified: three clients `telegraf-manojnuc-*` logged in as `u'telegraf'`, data in Grafana's "Shack" dashboard. No flow change.
+
 **Inverter logger swapped to a Solarman LSW-5 (2026-12-11).** SN 1143876862, MAC `74:e9:d8:9a:44:c8`, fixed IP **192.168.30.164** (UniFi wouldn't release .193 from the old stick). HA's Solarman integration now points at .164; `solar_inverter_mqtt.py` / `solar_phases_mqtt.py` on noderedpi4 have the new IP and serial. The old LSW-3 (2924751994) is a spare. Details: power-management HANDOVER.
 
 ---

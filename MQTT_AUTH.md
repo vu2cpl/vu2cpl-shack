@@ -23,6 +23,7 @@ and an ACL scopes each account to the topics it needs.
 | `ha` | Home Assistant | read+write `#` (everything except `$SYS`) |
 | `rxswitch` | The RA0SMS RX antenna switch only (since 2026-12-02; was `iot`) | write `shack/rxswitch/state` + `shack/rxswitch/status`; read `shack/rxswitch/set/#` and the RGO ONE bridge's `shack/rgo-spe-cat/rig` + `shack/rgo-spe-cat/status` (its Radio 2 input). Nothing else. |
 | `display` | AetherSDR panadapter status overlay | **read `aether/#` only** — the humanized status tree Node-RED publishes. Nothing else. |
+| `telegraf` | Telegraf on manojnuc (192.168.1.211), the monitoring NUC: MQTT metrics → InfluxDB → Grafana (since 2026-12-11) | **read-only** `shack/#`, `rpi/#`, `ubersdr/#`, `lightning/#`. Cannot publish anything. |
 
 The `iot` scoping is the point of the ACL: a compromised IoT device holds
 the `iot` credential but still cannot read the rest of the shack or command
@@ -80,6 +81,7 @@ A full `restart` is only needed for listener/`conf.d` changes.
 | **ubersdr** | `svc` | ubersdr's own web UI |
 | **DXCA** (the .109 container, ≥ v2.24.1) | `svc` | DXCA web UI → Settings › MQTT, destination `shack` (stored in DXCA's own database). Publishes spots to `shack/dxca/spots/{json,cluster}` and, with **Status** ticked, retained `shack/dxca/spots/status` + `status/VU2CPL` once a minute for HA's DXCC card. Added 2026-11-07. |
 | **AetherSDR** | `display` | MQTT applet settings (host/user/pass + `aether/*` topics). Reads the humanized status tree only. See [`nodered/aether-display/`](nodered/aether-display/). |
+| **Telegraf** (manojnuc `/opt/monitoring`) | `telegraf` | `MQTT_TELEGRAF_PASSWORD` in `/opt/monitoring/.env` on 192.168.1.211 (mode 600), read by `telegraf/telegraf.d/mqtt.conf`. Set by a Mac one-liner that pipes a random password into `mosquitto_passwd` on .169 and appends it to that `.env`; to rotate, delete the `.env` line and run it again. |
 
 ### Non-MQTT secrets in the same env files
 

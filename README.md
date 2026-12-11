@@ -20,10 +20,12 @@ dashboard. Hardware talks to Node-RED via:
   lightning sensor, RPi telemetry, UberSDR receiver metrics, OpenWebRX+
   listeners and per-receiver health (`shack/openwebrx/*`, RSP2 + MSi2500).
   **Authenticated** (anonymous disabled 2026-08-21) — role accounts
-  `iot`/`svc`/`nodered`/`ha`/`display` with per-account ACLs; see
-  [`MQTT_AUTH.md`](MQTT_AUTH.md). The read-only `display` account feeds
-  the AetherSDR panadapter status overlay via a Node-RED humanizer flow
-  ([`nodered/aether-display/`](nodered/aether-display/)).
+  `iot`/`svc`/`nodered`/`ha`/`display`/`rxswitch`/`telegraf` with
+  per-account ACLs; see [`MQTT_AUTH.md`](MQTT_AUTH.md). The read-only
+  `display` account feeds the AetherSDR panadapter status overlay via a
+  Node-RED humanizer flow ([`nodered/aether-display/`](nodered/aether-display/)).
+  The read-only `telegraf` account (since 2026-12-11) feeds InfluxDB and
+  Grafana on the monitoring NUC, manojnuc (192.168.1.211).
 - **Direct TCP/UDP** — FlexRadio (4992), DX clusters
 - **Serial** — SPE amplifier (via `spe-remote` gateway)
 - **WebSocket** — LP-700 power/SWR meter (via the
