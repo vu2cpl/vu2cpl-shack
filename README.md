@@ -272,7 +272,8 @@ see `docs/load-shedding.md` in `vu2cpl/power-management`), which may override a 
 toggle on their next threshold rule.
 
 **Shack outlets (Smarteefi, 2026-11-17)** — the shack wall outlet (Always on, UniFi router, Mini Rack,
-Monitor) and the shack power board (USB, Empty 1–4) are Smarteefi Wi-Fi switches that only Home Assistant
+Monitor) and the shack power board (USB, Empty 1–4; **out of service since 2026-12-14**, so its outlets show
+offline) are Smarteefi Wi-Fi switches that only Home Assistant
 can reach. They are on **their own tab** on both dashboards, not on the Power card, so a stray tap cannot
 cut the router: the D1 tab **Shack Outlets** and the **Outlets** tab of `/shack` (the page always opens on
 Shack). Every switch asks first. HA publishes their state on `shack/smarteefi/state` and switches them from

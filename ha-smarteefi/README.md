@@ -59,11 +59,17 @@ Device push updates (UDP :8890 broadcast from the boards) still cannot cross the
 
 | Serial | IP (UniFi reservation) | HA device | Switches |
 |---|---|---|---|
-| `se5110002011` | 192.168.30.112 | Shack power board | USB, Empty, Empty, Empty 3, Empty 4 (`switch.empty_3` / `empty_4`, were DIAMOND GSV3000 / NETWORK SW; nothing connected, renamed 2026-11-17) |
+| `se5110002011` | 192.168.30.112 | Shack power board — **out of service** (see below) | USB, Empty, Empty, Empty 3, Empty 4 (`switch.empty_3` / `empty_4`, were DIAMOND GSV3000 / NETWORK SW; nothing connected, renamed 2026-11-17) |
 | `ns4110003532` | 192.168.30.120 | Shack wall outlet | Always on, UNIFi 8 port router, Mini Rack, Monitor |
 | `ns2110001047` | 192.168.30.149 | Foyer | Foyer light, Porch (as lights) |
 | `ns2110001071` | 192.168.30.206 | Living | Living, Pooja (as lights) |
 | `ns4110003068` | 192.168.30.249 | Gate | Gate1, Gate2, Ext Wall1, Ext wall2 (as lights) |
+
+**Shack power board out of service (2026-12-14).** Manoj took it out of service; it has been unavailable in HA
+since 2026-12-12. It is still configured in HA (the Smarteefi config entry covers every board) and still in
+`smarteefi_hosts.json`. Its 5 switches are in the shack-health HA baseline, so the daily report does not warn about
+them. The MQTT bridge and the Shack Outlets tabs on `/ui` and `/shack` still list them, so they show as offline
+there. If the board comes back, remove them from the shack-health baseline.
 
 ## Lights (since 2026-11-17)
 
