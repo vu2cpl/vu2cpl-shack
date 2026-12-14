@@ -259,6 +259,13 @@ is historical — the Red Pitaya was onboarded first):
   OpenSSH 9.7 — patched to `9.7_p1-r6` and **key-only SSH** since
   2026-11-08, HANDOVER #57; needed `apk add mosquitto-clients`). Presents the bogus
   hardwired MAC `64:69:73:74:72:6f` (ASCII "distro")
+  **— superseded 2026-12-14:** the Web-888 now runs the official
+  Web-888 firmware (`v2026.1106`, WebSDR on `:8073`, new MAC
+  `d2:99:75:73:4f:50`, DHCP `.184`) and has none of this: no telemetry
+  script, no Mac key, no dhcpcd/avahi edits. The HPSDR card this recipe
+  describes is saved on the NAS
+  (`/volume1/Backups/web-888/hpsdr-card-2026-12-14/`). Re-applying this
+  section needs that card restored. See HANDOVER #62
 
 **Addressing.** Use the mDNS names, `rp-f02054.local` and `web-888.local`,
 not the IPs. The Web-888's name used to vanish at every reboot, because

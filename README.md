@@ -355,7 +355,9 @@ Shutdown buttons send `POST /reboot` or `/shutdown` to each host's
 Currently monitoring 8 hosts: `noderedpi4`, `openwebrxplus`, `gpsntp`,
 `meridianpi5`, `HassPi` (via HA's own MQTT automation), the two
 Zynq boards `rp-f02054` (Red Pitaya) + `web-888` (via
-`monitor_redpitaya.sh` — telemetry only, no control agent), and since
+`monitor_redpitaya.sh` — telemetry only, no control agent; **the Web-888
+has run the official firmware since 2026-12-14 and no longer reports**),
+and since
 2026-12-03 the x86 UberSDR box `ubersdr` (stock `monitor.sh`, telemetry
 only). `monitor.sh` reports CPU % the way btop does (busy share of all
 cores from `/proc/stat`) and reads the `x86_pkg_temp` sensor on x86

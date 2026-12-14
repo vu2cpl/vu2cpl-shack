@@ -8,6 +8,55 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ---
 
+## 2026-12-14
+
+### Web-888: official firmware for a standalone remote RX; reverse proxy pending (#62)
+
+Manoj plans to run the Web-888 at a neighbour's house (no. 168) as a remote
+receiver. The board was still on Pavel Demin's red-pitaya-notes HPSDR image
+(TCP 80 apps page, `sdr-receiver-hpsdr` on UDP 1024, no browser receiver),
+which is reachable only by HPSDR software on the same LAN.
+
+- **Old card saved:** all files of the FAT32 card (318 files, 52 MB tar) plus
+  `diskutil` info, now on the NAS at
+  `/volume1/Backups/web-888/hpsdr-card-2026-12-14/` (owner `manoj`, sha256
+  checked there). The tar was unpacked and compared with the card before the
+  card was erased. No raw image (needs sudo); not needed, the board boots
+  from the files alone. Restore: erase FAT32 + MBR, untar onto the card.
+- **New card:** the same 64 GB card (`RW470` reader, `disk6`) erased as
+  FAT32/MBR on the Mac, then the official release
+  `web-888-alpine-3.20-armv7-20261106.zip` (rx-888.com downloads →
+  github.com/RaspSDR/server, sha256 `e817ae817ba9fd24298edd5ffe371155d5c8486653af32cf7819fae822ae8e75`)
+  copied to the root; Safari had unzipped it, so the zip itself could not be
+  hashed. macOS `._` files removed with `dot_clean -m` (Alpine's apk cache
+  lives on the card). The guide says ≤ 32 GB SDHC; this 64 GB card boots.
+- **Result:** `Web888_v2026.1106`, 12 channels, `http://web-888.local:8073`,
+  DHCP `192.168.1.184` with a new MAC `d2:99:75:73:4f:50` (the old image
+  presented `64:69:73:74:72:6f`, which the `.235` reservation is for).
+  Serial `26030080`. Name/location still the sample "Tauranga, New Zealand".
+- **Admin access from the Mac:** refused with "No admin password set. Can
+  only connect from same local network" (the Mac is on Trusted
+  192.168.10.x). Manoj set the admin password through
+  `ssh -N -L 18073:192.168.1.184:8073 vu2cpl@192.168.1.169`
+  (`http://localhost:18073/admin`). The Console tab stays local-only, so it
+  needs the same tunnel.
+- **Reverse proxy:** Connect tab, host `vu2cpl`, Public address = Reverse
+  Proxy, user key made by Manoj (`openssl rand -hex 12`). The first
+  register never wrote `/root/config/frpc.toml` (fields are saved only on
+  Return); after a second register it exists and `frpc` runs, but a manual
+  run shows `login to the server failed: invalid meta token`. The proxy
+  (frp on proxy.rx-888.com, 104.238.182.131) accepts only keys rx-888.com
+  has added; the admin page's own message for this case asks you to email
+  the key to support@rx-888.com. Manoj emailed them. `frpc` has
+  `loginFailExit`, so after activation press *Click to (re)register* once.
+- **Considered and dropped:** WireGuard back to the shack (the 6.6.110
+  kernel has no WireGuard module, only TUN, so `wireguard-go` would be
+  needed; a Radio VPN peer would also need a Trusted → VPN firewall rule).
+  Manoj chose the reverse proxy.
+- **Side effects:** Fleet Monitor no longer gets `rpi/web-888/*` (the
+  official image has no `monitor_redpitaya.sh`/cron). The `.235` UniFi
+  reservation and the dhcpcd fallback edits (#46) belonged to the old image.
+
 ## 2026-12-11
 
 **restic: manojnuc (monitoring NUC) added as a third box (2026-12-11).** Nightly 02:30 IST to the NAS (append-only login `manojnuc`, made by a one-liner Manoj ran; bcrypt hash only on the NAS, password in the Mac's env as `RESTIC_REST_MANOJNUC`). New optional `PRE_BACKUP` hook in `restic-backup.sh` (unset on the other boxes, so they are unchanged): manojnuc's `backup-dumps.sh` writes an `influx backup` and SQLite online backups of Kuma and Grafana; the live InfluxDB volume is excluded. Repo password in the Mac env as `RESTIC_PASSWORD_MANOJNUC` (**Manoj: also copy it to the password manager**). Mac `restic-maint` / `restic-copy` / `restic-offsite` now include `manojnuc` (reinstalled to `~/.local/bin`); shack-health grades it (shack-health c8005c6). First snapshot `bcaf3599` 4.4 GiB; restore test passed (sha256 + SQLite integrity).
