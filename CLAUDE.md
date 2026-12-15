@@ -1335,6 +1335,18 @@ nothing updates this component: check the GitHub releases and copy a new version
 
 Dashboards (2026-12-15, Manoj): the two lamps are buttons on **Lights & Outlets** (`/193-lights`) after Ext Wall2. The mop is on the new **Housekeeping** dashboard (`/193-housekeeping`, sidebar, `mdi:broom`): Mop section with the vacuum tile (start/pause, stop, return to dock), battery, mode select, "Sweep + mop" / "Mop only" buttons. The home page (`/193-utopia-2`) nav button **Dishwasher → Housekeeping**, so the grid stays 6 buttons on one row (a 7th "Mop" button wrapped it to 2 rows). Backups in `/config/lovelace-backups/`: `*-20261215-pre-xiaomi.json`, `193-utopia-2-20261215-pre-housekeeping.json`, `193-dishwasher-20261215.json`.
 
+**Lamp controls + Bedside lamp flows (2026-12-15).** On Lights & Outlets both lamps are tiles with brightness and
+colour-temperature sliders (tap the tile for the colour wheel and the effect list). The effect list holds only the
+lamp's two **modes**, Color and Day. Yeelight colour **flow** is not an HA effect: Xiaomi Home exposes the MIoT action
+"Start Flicker Mode" (siid 2, aiid 2) as `notify.yeelink_i2_361027905_bslamp2_start_flicker_mode_a_2_2`, driven by
+`notify.send_message` with message `[count, action_after, "duration,mode,value,brightness,..."]` (Yeelight `start_cf`
+format: mode 1 = RGB int, 2 = kelvin, 7 = sleep; count 0 = forever; action 0 = recover, 1 = stay, 2 = off). Four scripts
+under the lamp tiles: `script.bedside_lamp_flow_rainbow` (7 colours, 3 s each, forever), `..._candle` (2700 K flicker,
+forever), `..._sunset` (2700 K → 1700 K → dim red over 10 min, then off), `..._stop`. Each flow script first saves the
+lamp in `scene.bedside_lamp_before_flow` (scene.create snapshot; not kept across an HA restart); Stop restores it, or
+sets 2700 K 60 % if the scene is gone. HA's light state does not change during a flow (the lamp does not report it).
+Pre-change config `/config/lovelace-backups/193-lights-20261215-pre-lampflows.json`.
+
 To add more devices: Settings → Devices & services → Xiaomi Home → Configure (devices are picked per Mi home).
 
 ### Smarteefi (custom component, patched; patch in git since 2026-11-17)
