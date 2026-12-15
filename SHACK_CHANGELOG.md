@@ -8,6 +8,25 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ---
 
+## 2026-12-15
+
+### Home Assistant: Xiaomi Home integration, 3 devices
+
+Manoj added Xiaomi's official **Xiaomi Home** integration (`XiaoMi/ha_xiaomi_home`
+v0.5.0, custom component) to HassPi, signed in with his Mi account, cloud region
+India, and brought in 3 devices, all in area `193_utopia`:
+
+- **Desk lamp:** Yeelight `yeelink.light.lamp4`
+- **Bedside lamp:** Yeelight `yeelink.light.bslamp2`
+- **mop:** Viomi `viomi.vacuum.v10` (vacuum entity + battery sensor)
+
+Checked over the WebSocket API: config entry loaded, 3 devices, 17 entities.
+Control goes through the Xiaomi cloud. HACS is not loaded on HassPi, so the
+component is not updated automatically: update it by hand from the GitHub
+releases. Entity IDs and notes: CLAUDE.md "Xiaomi Home". HA is now 2026.12.2.
+
+---
+
 ## 2026-12-14
 
 ### Web-888: official firmware for a standalone remote RX; reverse proxy pending (#62)
