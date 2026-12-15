@@ -25,6 +25,11 @@ Control goes through the Xiaomi cloud. HACS is not loaded on HassPi, so the
 component is not updated automatically: update it by hand from the GitHub
 releases. Entity IDs and notes: CLAUDE.md "Xiaomi Home". HA is now 2026.12.2.
 
+Dashboards (Manoj's request): Desk lamp and Bedside lamp buttons added to
+Lights & Outlets after Ext Wall2; a **Mop** button added to the home page
+nav grid next to Dishwasher (tap opens the vacuum's controls). Old configs
+saved in `/config/lovelace-backups/*-20261215-pre-xiaomi.json`.
+
 ---
 
 ## 2026-12-14

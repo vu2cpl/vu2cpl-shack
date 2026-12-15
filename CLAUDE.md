@@ -1333,6 +1333,8 @@ nothing updates this component: check the GitHub releases and copy a new version
 | Bedside lamp | Yeelight `yeelink.light.bslamp2` | `light.yeelink_i2_361027905_bslamp2_s_2_light` | `193_utopia` |
 | mop | Viomi `viomi.vacuum.v10` | `vacuum.viomi_i2_378304040_v10`, `sensor.viomi_i2_378304040_v10_battery_level_p_3_1` | `193_utopia` |
 
+Dashboards (2026-12-15, Manoj): the two lamps are buttons on **Lights & Outlets** (`/193-lights`) after Ext Wall2; the mop is a **Mop** button on the home page (`/193-utopia-2`) nav grid next to Dishwasher, tap = more-info (start / pause / stop / return to dock). Pre-change configs in `/config/lovelace-backups/*-20261215-pre-xiaomi.json`.
+
 To add more devices: Settings → Devices & services → Xiaomi Home → Configure (devices are picked per Mi home).
 
 ### Smarteefi (custom component, patched; patch in git since 2026-11-17)
