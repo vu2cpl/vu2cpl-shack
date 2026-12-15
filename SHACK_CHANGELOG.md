@@ -26,9 +26,13 @@ component is not updated automatically: update it by hand from the GitHub
 releases. Entity IDs and notes: CLAUDE.md "Xiaomi Home". HA is now 2026.12.2.
 
 Dashboards (Manoj's request): Desk lamp and Bedside lamp buttons added to
-Lights & Outlets after Ext Wall2; a **Mop** button added to the home page
-nav grid next to Dishwasher (tap opens the vacuum's controls). Old configs
-saved in `/config/lovelace-backups/*-20261215-pre-xiaomi.json`.
+Lights & Outlets after Ext Wall2. A Mop button beside Dishwasher on the home
+page wrapped the nav icons onto 2 rows, so instead a new **Housekeeping**
+dashboard (`/193-housekeeping`) holds the dishwasher cards plus a Mop section
+(vacuum start/pause/stop/dock, battery, mode, sweep+mop / mop-only), and the
+home-page Dishwasher button now opens Housekeeping (6 icons, one row).
+`/193-dishwasher` left as it was. Backups in `/config/lovelace-backups/`
+(`*-20261215-*`).
 
 ---
 

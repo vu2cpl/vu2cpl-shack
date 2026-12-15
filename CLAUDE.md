@@ -1333,7 +1333,7 @@ nothing updates this component: check the GitHub releases and copy a new version
 | Bedside lamp | Yeelight `yeelink.light.bslamp2` | `light.yeelink_i2_361027905_bslamp2_s_2_light` | `193_utopia` |
 | mop | Viomi `viomi.vacuum.v10` | `vacuum.viomi_i2_378304040_v10`, `sensor.viomi_i2_378304040_v10_battery_level_p_3_1` | `193_utopia` |
 
-Dashboards (2026-12-15, Manoj): the two lamps are buttons on **Lights & Outlets** (`/193-lights`) after Ext Wall2; the mop is a **Mop** button on the home page (`/193-utopia-2`) nav grid next to Dishwasher, tap = more-info (start / pause / stop / return to dock). Pre-change configs in `/config/lovelace-backups/*-20261215-pre-xiaomi.json`.
+Dashboards (2026-12-15, Manoj): the two lamps are buttons on **Lights & Outlets** (`/193-lights`) after Ext Wall2. The mop is on the new **Housekeeping** dashboard (`/193-housekeeping`, sidebar, `mdi:broom`): Mop section with the vacuum tile (start/pause, stop, return to dock), battery, mode select, "Sweep + mop" / "Mop only" buttons. The home page (`/193-utopia-2`) nav button **Dishwasher → Housekeeping**, so the grid stays 6 buttons on one row (a 7th "Mop" button wrapped it to 2 rows). Backups in `/config/lovelace-backups/`: `*-20261215-pre-xiaomi.json`, `193-utopia-2-20261215-pre-housekeeping.json`, `193-dishwasher-20261215.json`.
 
 To add more devices: Settings → Devices & services → Xiaomi Home → Configure (devices are picked per Mi home).
 
@@ -1445,6 +1445,7 @@ Care + Reminders + Program events; 48 h history graph and a 7-day logbook. Utopi
 gained a fifth **Dishwasher** button (grid 4 -> 5 columns). Backups in the private folder:
 `dashboard-193-dishwasher-v1-20261025.json`, `dashboard-193-utopia-2-{pre,post}-dishwasher-20261025.json`.
 **Not yet eyeballed in a browser.**
+**Since 2026-12-15 the dishwasher cards are also on `/193-housekeeping`** (copy, with the Xiaomi mop; see "Xiaomi Home"), and the home-page button goes there. `/193-dishwasher` is unchanged and still in the sidebar, pending Manoj's decision whether to delete it.
 
 ### Jaguar F-Pace via JLR InControl (added 2026-11-16)
 
