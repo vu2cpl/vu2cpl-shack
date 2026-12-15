@@ -34,15 +34,6 @@ home-page Dishwasher button now opens Housekeeping (6 icons, one row).
 `/193-dishwasher` left as it was. Backups in `/config/lovelace-backups/`
 (`*-20261215-*`).
 
-Lamp controls: both lamps are now tiles with brightness and colour-temperature
-sliders. The Mi Home colour flow is not an HA light effect (the effect list is
-only the Color/Day modes); Xiaomi Home exposes it as the notify entity
-`...bslamp2_start_flicker_mode_a_2_2`. Four scripts drive it: Rainbow, Candle,
-Sunset (10 min, then off) and Stop flow, as buttons under the lamp tiles. Each
-flow saves the lamp in `scene.bedside_lamp_before_flow` first; Stop restores it.
-A raw 2-loop red/green/blue test and Rainbow → Stop ran with no errors in HA's
-log. Details: CLAUDE.md "Xiaomi Home".
-
 ---
 
 ## 2026-12-14
