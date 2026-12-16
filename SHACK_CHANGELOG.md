@@ -38,6 +38,11 @@ sub-band centre inside its ham-band edges, which are deliberately loose
   spe-remote test files pass on the Pi's venv. Not yet tested on air.
 - No Node-RED or dashboard change: both sweep panels show the phases and
   messages spe-remote sends.
+- **Released as spe-remote v3.2.0** the same morning (Manoj: "cut a release"):
+  release commit `79f5039` (`__version__` 3.2.0, user-guide PDF regenerated with
+  a `sweep.limits_khz` row), https://github.com/vu2cpl/spe-remote/releases/tag/v3.2.0.
+  The limits are optional, so other installs see no change unless they add a
+  `sweep:` section.
 
 ## 2026-12-15
 
