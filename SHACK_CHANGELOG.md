@@ -42,7 +42,8 @@ current allocations, but to enable easy tuning only".
 ### SPE band sweep: 80m limited to 3500–3700, 40m to 7000–7200 kHz
 
 Manoj: "80m tuning sweep to be limited to 3500-3700 only", then "40m to 7.0-7.2"
-(the VU allocations). The ATU sweep in `spe-remote` visited every SPE-manual
+(tuning ranges for quicker tuning, not allocations: Manoj, later the same
+morning). The ATU sweep in `spe-remote` visited every SPE-manual
 sub-band centre inside its ham-band edges, which are deliberately loose
 (80m 3500–4000, 40m 7000–7300). So 80m keyed 25 sub-bands up to 3.990 MHz and
 40m 12 up to 7.288 MHz.
