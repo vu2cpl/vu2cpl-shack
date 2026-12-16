@@ -10,6 +10,35 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-16
 
+### SPE sweep band plan chosen at install (spe-remote v3.3.0); Pi on India (VU)
+
+Manoj: "can we make this a selectable at install? vu stations needs only what
+i have now", "but region 1 and 2 is different", and later "this is not as per
+current allocations, but to enable easy tuning only".
+
+- **spe-remote v3.3.0** (`0494f5a`, published): `./configure.sh` (also
+  `install-service.sh --update`) asks for a **band plan** when a tune radio is
+  set, and writes `sweep.region`. The plans are tuning ranges in kHz, chosen by
+  Manoj:
+
+  | Plan | 160m | 80m | 40m | 6m |
+  |---|---|---|---|---|
+  | IARU Region 1 | 1810–2000 | 3500–3800 | 7000–7200 | 50000–54000 |
+  | IARU Region 2 | 1800–2000 | 3500–4000 | 7000–7300 | 50000–54000 |
+  | IARU Region 3 | 1800–2000 | 3500–3900 | 7000–7200 | 50000–54000 |
+  | India (VU) | 1800–2000 | 3500–3700 | 7000–7200 | 50000–54000 |
+
+  Other bands are the same in every plan. They make tuning quicker; they are
+  not a statement of allocations and spe-remote doesn't check a licence.
+  `sweep.limits_khz` (v3.2.0) still overrides per band.
+- **noderedpi4** moved to v3.3.0 at 11:54:11 IST with `sweep.region: vu`, which
+  replaced the hand `limits_khz` block (same 80m/40m ranges; backup
+  `~/spe-remote-config.yaml.bak-20261216-pre-region`). Amp read as Stby/RX
+  before the restart. Start log: `Band sweep band plan: India (VU): 160m
+  1800-2000, 80m 3500-3700, 40m 7000-7200, 6m 50000-54000 kHz`.
+- All 14 spe-remote test files pass on the Mac and the Pi, including new
+  configurator tests for the question.
+
 ### SPE band sweep: 80m limited to 3500–3700, 40m to 7000–7200 kHz
 
 Manoj: "80m tuning sweep to be limited to 3500-3700 only", then "40m to 7.0-7.2"

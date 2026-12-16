@@ -106,12 +106,13 @@ The script pauses for these interactive steps:
   `config.yaml` — spe-remote behaves as the plain state-mirror gateway it
   always was. See spe-remote's "Orchestrated TUNE and Band Sweep" section
   for the full picture.
-  **Two hand edits to `~/spe-remote/config.yaml` are not made by the rebuild;**
-  add them afterwards and `sudo systemctl restart spe-remote`: the raw-TCP port
-  (`tcp:` with `enabled: true`, port 4002, `allow_power_off: false`, or
-  re-run `./configure.sh`) and the sweep limits for the VU allocations
-  (`sweep:` / `limits_khz:` / `80m: [3500, 3700]`, `40m: [7000, 7200]`, since
-  2026-12-16). Both are in spe-remote's README config example.
+  **Two settings in `~/spe-remote/config.yaml` are not made by the rebuild:**
+  the raw-TCP port (`tcp:` enabled, port 4002, `allow_power_off: false`) and
+  the sweep band plan (`sweep.region: vu`, since 2026-12-16 / spe-remote
+  v3.3.0). Set both afterwards with `cd ~/spe-remote && sudo
+  ./install-service.sh --update` (it asks for the tune radio, the band plan and
+  the TCP port, and restarts the service), or by hand plus `sudo systemctl
+  restart spe-remote`.
 
 Everything else runs automatically. Re-run safely after Ctrl-C or reboot:
 state is tracked in `$HOME/.rebuild_pi.state` (survives reboots).
