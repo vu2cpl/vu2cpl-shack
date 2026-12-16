@@ -8,6 +8,37 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ---
 
+## 2026-12-16
+
+### SPE band sweep: 80m limited to 3500–3700, 40m to 7000–7200 kHz
+
+Manoj: "80m tuning sweep to be limited to 3500-3700 only", then "40m to 7.0-7.2"
+(the VU allocations). The ATU sweep in `spe-remote` visited every SPE-manual
+sub-band centre inside its ham-band edges, which are deliberately loose
+(80m 3500–4000, 40m 7000–7300). So 80m keyed 25 sub-bands up to 3.990 MHz and
+40m 12 up to 7.288 MHz.
+
+- **spe-remote `345c08b`:** new optional `config.yaml` section
+  `sweep.limits_khz` (`{band: [low, high]}` in kHz). A sweep of a listed band
+  only visits the centres inside the range, and `SWEEP_STARTED` says so. Absent
+  means every band sweeps in full, so other spe-remote installs are unchanged.
+  The band check (which band the radio is on) and a single TUNE at the dial
+  still use the full edges. A limit with no centre inside fails before the amp
+  is touched.
+- **noderedpi4:** `~/spe-remote/config.yaml` got the `sweep:` block
+  (80m [3500, 3700], 40m [7000, 7200]). It is a local edit like `tcp:`, so
+  update with `git stash && git pull --ff-only && git stash pop`. Backup before
+  the edit: `~/spe-remote-config.yaml.bak-20261216`. The service was restarted
+  at 11:32:24 IST, after Manoj's 40m sweep (11:31:05–11:32:06, old code, 12
+  sub-bands) had finished and with the amp in Stby/RX. The start log shows
+  `Band sweep: 80m limited to 3500-3700 kHz` and the 40m line.
+- **Result:** 80m = 10 sub-bands, 3.510–3.690 MHz (each covers ±10 kHz, so the
+  whole 3500–3700 is tuned). 40m = 8 sub-bands, 7.013–7.188 MHz (±12.5 kHz).
+- **Tests:** harness t14–t17 and a new `tests/test_sweep_config.py`; all 14
+  spe-remote test files pass on the Pi's venv. Not yet tested on air.
+- No Node-RED or dashboard change: both sweep panels show the phases and
+  messages spe-remote sends.
+
 ## 2026-12-15
 
 ### Home Assistant: Xiaomi Home integration, 3 devices
