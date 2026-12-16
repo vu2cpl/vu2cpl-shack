@@ -35,14 +35,19 @@ sub-band centre inside its ham-band edges, which are deliberately loose
 - **Result:** 80m = 10 sub-bands, 3.510–3.690 MHz (each covers ±10 kHz, so the
   whole 3500–3700 is tuned). 40m = 8 sub-bands, 7.013–7.188 MHz (±12.5 kHz).
 - **Tests:** harness t14–t17 and a new `tests/test_sweep_config.py`; all 14
-  spe-remote test files pass on the Pi's venv. Not yet tested on air.
+  spe-remote test files pass on the Pi's venv.
+- **Verified on air** by Manoj's sweeps right after the deploy: 40m at
+  11:33:16–11:33:46, 8/8 sub-bands 7.013–7.188 MHz ("limited to 7000-7200 kHz,
+  4 outside skipped"); 80m at 11:33:56–11:34:33, 10/10 sub-bands 3.510–3.690 MHz
+  ("limited to 3500-3700 kHz, 15 outside skipped"). VFO restored both times.
 - No Node-RED or dashboard change: both sweep panels show the phases and
   messages spe-remote sends.
 - **Released as spe-remote v3.2.0** the same morning (Manoj: "cut a release"):
   release commit `79f5039` (`__version__` 3.2.0, user-guide PDF regenerated with
   a `sweep.limits_khz` row), https://github.com/vu2cpl/spe-remote/releases/tag/v3.2.0.
   The limits are optional, so other installs see no change unless they add a
-  `sweep:` section.
+  `sweep:` section. noderedpi4 moved to the v3.2.0 tag at 11:41:36 IST (reports
+  3.2.0, so no update banner); `sweep:` and `tcp:` kept.
 
 ## 2026-12-15
 
