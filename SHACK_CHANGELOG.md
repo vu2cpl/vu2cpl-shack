@@ -8,6 +8,31 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ---
 
+## 2026-12-23
+
+### SPE sweep: tune result checked, 3 tries, sweep goes on past a failed step
+
+Manoj: "sweep tune is not waiting for tuning to be completed", then "30 s wait,
+SWR 1.5, continue after a failed step" and "repeat tuning max 3 times".
+
+- **Fault:** four 40m sweeps (18:15–18:27 IST) tuned 7 of 8 sub-bands and
+  stopped at 7.188 MHz with `ATU didn't complete within 10.0s`. A listen-only
+  recording showed the ATU still searching (ATU SWR 1.07–1.25) when the 10 s
+  limit cut the carrier. The LED going off was also taken as success without
+  reading the SWR.
+- **Now (spe-remote `4749f1d`):** wait up to 30 s; pass only with ATU SWR ≤ 1.5,
+  power present and no warning or error, read with the carrier still on; 3 tries
+  per frequency; a sub-band that still fails is noted and the sweep goes on. The
+  closing line names the failed ones.
+- **Stops at once** if the amp leaves STBY, the radio link or carrier-off fails,
+  the amp sticks in TUNE, or its display frames stop for 3 s with the carrier on.
+- **Deployed** to noderedpi4 at 18:42:44 IST, amp read as Stby/RX with no tune
+  running; `config.yaml` (`tcp:`, `sweep: region: vu`) unchanged, backup
+  `~/spe-remote-config.yaml.bak-20261223`. No change to the flows or the Vue card.
+- **Not yet tested on air.**
+
+---
+
 ## 2026-12-16
 
 ### SPE sweep band plan chosen at install (spe-remote v3.3.0); Pi on India (VU)
