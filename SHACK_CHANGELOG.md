@@ -61,6 +61,11 @@ Manoj: "tune sweep is not following radio band", "never happened before".
 - **Input check added** (spe-remote `f6f98f7`; on the Pi since 19:23:41 IST): the server learns
   which amp input the Flex is on from the amp's display (`CAT FLEX`) and keys nothing
   while the amp is on another input. No setting (Manoj: "dont hard code 1 and 2").
+  **On air 19:26:22:** Manoj switched to input 2 mid-sweep; it stopped before the
+  next carrier, 3/8 tuned, VFO restored.
+- **OPERATE not handed back after a cut tune** (seen in that run and at 18:15): the
+  amp ignores the OPERATE key while in TUNE and stays there 4–24 s. spe-remote
+  `421b804` waits for the TUNE LED to go off first; not on the Pi yet.
 
 ---
 
