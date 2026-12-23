@@ -58,7 +58,7 @@ Manoj: "tune sweep is not following radio band", "never happened before".
   at 19:12 Manoj switched the amp to input 2 (RGO ONE on 5.450 MHz, so the amp went
   to 60m) with the Flex on 7.114 MHz, and the sweep stopped after 5 s with nothing
   keyed and the VFO restored. Cutting the carrier mid-tune has only run in tests.
-- **Input check added** (spe-remote `f6f98f7`; not on the Pi yet): the server learns
+- **Input check added** (spe-remote `f6f98f7`; on the Pi since 19:23:41 IST): the server learns
   which amp input the Flex is on from the amp's display (`CAT FLEX`) and keys nothing
   while the amp is on another input. No setting (Manoj: "dont hard code 1 and 2").
 
