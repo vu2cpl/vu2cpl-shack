@@ -8,6 +8,26 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ---
 
+## 2026-12-24
+
+### NAS: OMV 8.9.4-1, kernel 6.12.122, spare re-cloned; push skips the AetherSDR build
+
+- Manoj installed OMV 8.9.4-1 from the web UI (03:51). The restart also started kernel 6.12.122
+  (installed 2026-12-18). Checked before it: `nas-grub-native --check` OK, GRUB default 6.12.122,
+  initramfs with ehci / usb-storage and `RESUME=none`, no half-installed packages.
+- Restarted 04:12, once the Mac's projects push had ended; up at 04:15 (boot 1 min 23 s). All
+  units active, md2 `[UU]`, rest-servers, smbd, LEDs, buttons, fan, alerts up. OMV logs a SMART
+  read error for the boot stick at boot: a USB stick has no SMART, not a fault.
+- Cruzer Fit spare re-cloned live 04:17-04:21 (3 min 5 s): kernel, initramfs, grub.cfg, fstab,
+  resume, shutdown hook and GRUB hook byte-identical; modules synced; native core `--check` OK.
+- The push ran 41 min instead of ~1.5: `Aether SDR/build` (41 GB CMake build, no CACHEDIR.TAG)
+  was rebuilt on 2026-12-23 and re-sent. Manoj had it excluded: a fixed line in the script's
+  printf list (`~/.config/nas-backup/projects-to-nas.sh`; excludes.txt is rebuilt each run; old
+  script `.bak-20261224`). The removal of the NAS copy (28,797 entries) is over the 5,000 cap, so
+  after a dry run showed every deletion inside that folder, one run with `--max-delete=30000`
+  (Manoj's OK): rc=0 at 04:27, mirror 60 → 16 GB, the old copy in `mac-projects-history/2026-12-24`
+  for 30 days.
+
 ## 2026-12-23
 
 ### SPE sweep: tune result checked, 3 tries, sweep goes on past a failed step
