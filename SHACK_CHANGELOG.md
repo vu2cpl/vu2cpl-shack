@@ -30,8 +30,23 @@ SWR 1.5, continue after a failed step" and "repeat tuning max 3 times".
   running; `config.yaml` (`tcp:`, `sweep: region: vu`) unchanged, backup
   `~/spe-remote-config.yaml.bak-20261223`. No change to the flows or the Vue card.
 - **On air 18:43:28–18:44:03 IST:** 40m 8/8, ATU SWR 1.00 on every step (antenna
-  1.00–1.42), VFO restored. 7.188 finished in 2 s this time, so the retry and the
-  wait past 10 s have only been tested with the fakes, not on the amp.
+  1.00–1.42), VFO restored. 7.188 finished in 2 s this time, so the wait past 10 s
+  has only been tested with the fakes. The retries ran on air at 18:45 (60m, `NO
+  SELECTED ANTENNA`) and 18:46 (10m, `SWR ANTENNA`).
+
+### SPE amp stopped following the Flex's band; cured by an amp power cycle
+
+Manoj: "tune sweep is not following radio band", "never happened before".
+
+- The sweep did follow the radio. The **amp** didn't: its CAT link from the Flex
+  (USB cable `FLEXtoSPE`) had stopped taking effect, so it changed band only when
+  it saw a carrier and usually fell back to 40m ~16 s later. The pickers copy the
+  amp's band, so they showed 40m.
+- HA history: the amp followed within ~15 s, without TX, up to 08:57 that day; the
+  next Flex band change, 18:44, no longer worked. Trigger unknown. spe-remote was
+  not the cause: the power cycle cured it with the same server still running.
+- After it: amp to 80m at 18:51:30 with the Flex in receive; sweeps 80m 10/10 and
+  40m 8/8. Other bands not checked.
 
 ---
 
