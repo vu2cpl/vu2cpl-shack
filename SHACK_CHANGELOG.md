@@ -29,7 +29,9 @@ SWR 1.5, continue after a failed step" and "repeat tuning max 3 times".
 - **Deployed** to noderedpi4 at 18:42:44 IST, amp read as Stby/RX with no tune
   running; `config.yaml` (`tcp:`, `sweep: region: vu`) unchanged, backup
   `~/spe-remote-config.yaml.bak-20261223`. No change to the flows or the Vue card.
-- **Not yet tested on air.**
+- **On air 18:43:28–18:44:03 IST:** 40m 8/8, ATU SWR 1.00 on every step (antenna
+  1.00–1.42), VFO restored. 7.188 finished in 2 s this time, so the retry and the
+  wait past 10 s have only been tested with the fakes, not on the amp.
 
 ---
 
