@@ -46,7 +46,12 @@ Manoj: "tune sweep is not following radio band", "never happened before".
   next Flex band change, 18:44, no longer worked. Trigger unknown. spe-remote was
   not the cause: the power cycle cured it with the same server still running.
 - After it: amp to 80m at 18:51:30 with the Flex in receive; sweeps 80m 10/10 and
-  40m 8/8. Other bands not checked.
+  40m 8/8.
+- **All swept bands OK, 18:51–19:00 IST** (`4749f1d`, before the band check went
+  on): 80m 10/10, 40m 8/8, 30m 1/1, 20m 7/7, 17m 3/3, 15m 9/9, 12m 2/2, 10m 17/17,
+  6m 16/16; worst ATU SWR 1.26 (6m). The amp was on the radio's band at the start
+  of every one. A first 20m sweep at 18:53 gave `SWR ANTENNA` 5 times and was
+  stopped; the next, at 18:55, was clean. 160m and 60m not swept.
 - **Band check added** (spe-remote `ef4fbd6`, Manoj's yes; on the Pi since 19:02:07 IST): nothing
   is keyed unless the amp reports the radio's band within 5 s, and the carrier is
   cut if the amp changes band during a tune.
