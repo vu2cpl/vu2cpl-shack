@@ -10,6 +10,13 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-24
 
+### HA: old Dishwasher dashboard deleted
+
+Manoj: "delete old dishwasher dashboard". `/193-dishwasher` (id `193_dishwasher`) removed with
+`lovelace/dashboards/delete`; its cards have been on `/193-housekeeping` since 2026-12-15. A copy of the
+entry and its config was saved first to the Mac's `~/.config/ha-dashboard-backups/193-dishwasher-20261224.json`
+(the 15 Dec copy is on HA in `/config/lovelace-backups/`). Eight dashboards remain.
+
 ### NAS: OMV 8.9.4-1, kernel 6.12.122, spare re-cloned; push skips the AetherSDR build
 
 - Manoj installed OMV 8.9.4-1 from the web UI (03:51). The restart also started kernel 6.12.122

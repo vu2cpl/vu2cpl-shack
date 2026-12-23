@@ -1443,14 +1443,14 @@ ships disabled (salt and rinse aid low/empty, program finished/aborted/blocked b
 machine-care/filter reminders); all 11 enabled 2026-10-25. Starting a program from HA only works while
 **Remote Start** is on at the machine. No automations or Telegram alerts yet (not asked for).
 
-**Dashboard:** own storage dashboard **`/193-dishwasher`** ("Dishwasher", in the sidebar), built in the
+**Dashboard (deleted 2026-12-24, see below):** own storage dashboard **`/193-dishwasher`** ("Dishwasher", in the sidebar), built in the
 Utopia sub-page style (sections view, title heading, full-width Home button): status markdown, state /
 door / progress / finish tiles, program select, delayed start, stop; Options + Connection; Supplies &
 Care + Reminders + Program events; 48 h history graph and a 7-day logbook. Utopia 2.0's nav button grid
 gained a fifth **Dishwasher** button (grid 4 -> 5 columns). Backups in the private folder:
 `dashboard-193-dishwasher-v1-20261025.json`, `dashboard-193-utopia-2-{pre,post}-dishwasher-20261025.json`.
 **Not yet eyeballed in a browser.**
-**Since 2026-12-15 the dishwasher cards are also on `/193-housekeeping`** (copy, with the Xiaomi mop; see "Xiaomi Home"), and the home-page button goes there. `/193-dishwasher` is unchanged and still in the sidebar, pending Manoj's decision whether to delete it.
+**Since 2026-12-15 the dishwasher cards are also on `/193-housekeeping`** (copy, with the Xiaomi mop; see "Xiaomi Home"), and the home-page button goes there. **`/193-dishwasher` deleted 2026-12-24** (Manoj: "delete old dishwasher dashboard"); `/193-housekeeping` is the dishwasher's page now. Copies: HA `/config/lovelace-backups/193-dishwasher-20261215.json` and, taken just before the delete, the Mac's `~/.config/ha-dashboard-backups/193-dishwasher-20261224.json` (dashboard entry + config; restore with `lovelace/dashboards/create` then `lovelace/config/save`).
 
 ### Jaguar F-Pace via JLR InControl (added 2026-11-16)
 

@@ -226,6 +226,7 @@ Prior handover tip: `98daacb` (Pi-committed) — VU2CPL cluster reverted to port
 
 | Day | Area | What changed |
 |-----|------|--------------|
+| 12-24 | **HA: old `/193-dishwasher` dashboard deleted** | Manoj's request. The dishwasher cards live on `/193-housekeeping` since 12-15. Fresh copy before the delete: Mac `~/.config/ha-dashboard-backups/193-dishwasher-20261224.json`; older one on HA `/config/lovelace-backups/193-dishwasher-20261215.json`. 8 dashboards left. |
 | 12-23 | **SPE tune: result checked, 3 tries, sweep continues** | spe-remote `4749f1d`, on the Pi since 18:42 IST: 30 s wait, ATU SWR ≤ 1.5, 3 tries per frequency, a failed sub-band no longer stops the sweep. On air: 40m 8/8, 80m 10/10. Amp had lost the Flex's band over CAT the same evening; power cycle cured it |
 | 12-16 | **SPE sweep band plan at install (spe-remote v3.3.0); Pi on VU** | Manoj's request. `configure.sh` asks IARU Region 1/2/3, India (VU) or none, writes `sweep.region`; tuning ranges, not allocations. Pi on v3.3.0 with `region: vu` at 11:54 (same 80m/40m ranges as before). |
 | 12-16 | **SPE sweep: 80m 3500–3700, 40m 7000–7200 (VU)** | Manoj's request. spe-remote `345c08b`: optional `sweep.limits_khz` in `config.yaml`; noderedpi4 set to 80m [3500, 3700] + 40m [7000, 7200], restarted 11:32 (amp Stby/RX). 80m now 10 sub-bands (3.510–3.690), 40m 8 (7.013–7.188). Band check and single TUNE unchanged. Released as spe-remote **v3.2.0** (`79f5039`); Pi on the tag 11:41. **Verified on air:** 40m 8/8, 80m 10/10. |
