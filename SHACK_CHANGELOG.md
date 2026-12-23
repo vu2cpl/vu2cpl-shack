@@ -47,7 +47,7 @@ Manoj: "tune sweep is not following radio band", "never happened before".
   not the cause: the power cycle cured it with the same server still running.
 - After it: amp to 80m at 18:51:30 with the Flex in receive; sweeps 80m 10/10 and
   40m 8/8. Other bands not checked.
-- **Band check added** (spe-remote `ef4fbd6`, Manoj's yes; not on the Pi yet): nothing
+- **Band check added** (spe-remote `ef4fbd6`, Manoj's yes; on the Pi since 19:02:07 IST): nothing
   is keyed unless the amp reports the radio's band within 5 s, and the carrier is
   cut if the amp changes band during a tune.
 
