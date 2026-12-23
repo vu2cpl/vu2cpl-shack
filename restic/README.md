@@ -8,7 +8,7 @@ Set up 2026-10-14 to replace UrBackup, which was uninstalled the same day.
 
 | Box | Repository on the NAS | Nightly (IST) | What is in it |
 |---|---|---|---|
-| ubersdr (192.168.1.109) | `/volume1/Backups/restic/ubersdr` | 01:30 | whole root + `/boot/efi`; Wavelog DB dump |
+| ubersdr (192.168.1.109) | `/volume1/Backups/restic/ubersdr` | 01:30 | whole root + `/boot/efi`; Wavelog DB dump (the stopped `.109` trial) + the cloud Wavelog's nightly dump pulled from vu2cpl-arm1 (`PRE_BACKUP`, since 2026-12-23) |
 | macmini-server | `/volume1/Backups/restic/macmini-server` | 03:30 | whole root, `/boot`, `/boot/efi`, Immich library (`/mnt/immich`); ALPA-replica DB dump |
 | manojnuc (192.168.1.211, monitoring NUC, since 2026-12-11) | `/volume1/Backups/restic/manojnuc` | 02:30 | whole root, `/boot`, `/boot/efi`; dumps of InfluxDB (`influx backup`) and the Uptime Kuma + Grafana SQLite files (live InfluxDB volume excluded) |
 | Mac (maintenance only) | — | Sun 10:30 | `forget --prune` + a rotating `check` of every repository |
@@ -114,6 +114,9 @@ and GPG-verified against restic's release key `CF8F18F2844575973F79D4E191A6868BD
    `/var/backups/restic-dumps/` (it gets the dir as `$1`); a failure is a warning and the backup still runs.
    Only manojnuc sets it: `/opt/monitoring/backup-dumps.sh` (source `~/projects/intel_nuc/backup-dumps.sh`)
    writes `influxdb/`, `kuma.db` and `grafana.db`, about 2 s.
+   ubersdr sets it too (since 2026-12-23): `/usr/local/sbin/wavelog-cloud-pull` (source
+   `~/projects/qso-inbox/cloud/wavelog-cloud-pull.sh`) fetches the cloud Wavelog's 01:00 dump from vu2cpl-arm1
+   as `wavelog-cloud.sql.gz`, with a key that can only `cat` that file; it checks gzip, completeness and age < 26 h.
 2. **Backup.** `restic backup` of `BACKUP_PATHS` with `--one-file-system`, using `exclude-common.txt`
    plus `hosts/<host>.exclude`.
    - Excluded: Docker image layers, caches, snaps, Immich thumbnails and transcodes, Plex metadata,
