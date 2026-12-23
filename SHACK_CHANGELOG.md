@@ -67,6 +67,7 @@ Manoj: "tune sweep is not following radio band", "never happened before".
   amp ignores the OPERATE key while in TUNE and stays there 4–24 s. spe-remote
   `421b804` waits for the TUNE LED to go off first; on the Pi since 19:33:27 IST. **Proven on
   air 19:35:** input changed mid-sweep, OPERATE back by itself 4 s after the stop.
+- **Released as spe-remote v3.4.0** (`2ca6333`) the same evening: all of the above.
 
 ---
 
