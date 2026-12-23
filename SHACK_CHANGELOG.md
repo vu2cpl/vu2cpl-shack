@@ -54,7 +54,10 @@ Manoj: "tune sweep is not following radio band", "never happened before".
   stopped; the next, at 18:55, was clean. 160m and 60m not swept.
 - **Band check added** (spe-remote `ef4fbd6`, Manoj's yes; on the Pi since 19:02:07 IST): nothing
   is keyed unless the amp reports the radio's band within 5 s, and the carrier is
-  cut if the amp changes band during a tune.
+  cut if the amp changes band during a tune. **Proven on air:** 40m 8/8 at 19:10;
+  at 19:12 Manoj switched the amp to input 2 (RGO ONE on 5.450 MHz, so the amp went
+  to 60m) with the Flex on 7.114 MHz, and the sweep stopped after 5 s with nothing
+  keyed and the VFO restored. Cutting the carrier mid-tune has only run in tests.
 
 ---
 
