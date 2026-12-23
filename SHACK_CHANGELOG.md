@@ -88,7 +88,8 @@ Manoj: "tune sweep is not following radio band", "never happened before".
   `421b804` waits for the TUNE LED to go off first; on the Pi since 19:33:27 IST. **Proven on
   air 19:35:** input changed mid-sweep, OPERATE back by itself 4 s after the stop.
 - **Released as spe-remote v3.4.0** (`2ca6333`) the same evening: all of the above.
-  On the Pi since 19:40:13 IST.
+  On the Pi since 19:40:13 IST. **2026-12-24 04:28:** a sweep started with the amp on
+  input 2 was refused, nothing keyed, VFO and OPERATE restored.
 
 ---
 
