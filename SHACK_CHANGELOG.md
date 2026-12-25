@@ -10,6 +10,16 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-25
 
+### DXCA card: repeated alerts on one line with a count (v72)
+
+Manoj: DXCA lists the same spots many times, "can we reduce this and put (x)", also for alerts and the shack
+dashboard. DXCA re-sends an alert every cooldown (15 min) while a station stays on, so the card's five lines were
+once all `Z81Q 30M`. DXCA now folds them in its MQTT status and adds a `count`; the card shows `Z81Q (14)` in the
+list and in the collapsed header, so the five lines are five different alerts. No flow change: the *DXCA* tab passes
+the payload whole. **It needs DXCA v2.27.0**; with an older DXCA the card looks as before, with no count. The call,
+the count and the alert type are never cut off now; the node name gives way first. Hover a line for the entity, node
+and spotter. `/ui` has no DXCA card, so nothing changed there.
+
 ### Dashboard login now also covers the live data (`dashboard_login.js`)
 
 Node-RED's `httpNodeAuth` protects pages and endpoints only. The Socket.IO connections of uibuilder (`/shack`) and

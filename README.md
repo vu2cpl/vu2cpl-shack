@@ -331,7 +331,9 @@ frame.
 > Tracker card, both from DXCA's retained MQTT status
 > (`shack/dxca/spots/status[/VU2CPL]`): entities and slots confirmed/worked,
 > WAS/WAZ/IOTA, cluster nodes, the last five alerts (band, mode, call,
-> entity, the node it came in on). Collapsed, the card header shows the
+> entity, the node it came in on). From DXCA v2.27.0 these are five
+> different alerts, with the number of times each was sent in brackets
+> (`Z81Q (14)`; Vue v72). Collapsed, the card header shows the
 > latest alert as call, band and age (`EA9AR 80M 13 min ago`; Vue v63).
 > Controls live in DXCA's own web UI.
 

@@ -12,7 +12,7 @@ const { createApp, ref, reactive, computed, watch, onMounted, onUnmounted } = Vu
 // load" from "code loaded but signal broken" without DevTools).
 // Bump this on every deploy that touches connection logic.
 // =====================================================================
-window.__shackBuild = 'v71 · 2026-12-25 Router card: visitors from the internet, with data used';
+window.__shackBuild = 'v72 · 2026-12-25 DXCA card: repeated alerts on one line with a count';
 
 // =====================================================================
 // Station hardware config — which cards appear on the dashboard.
@@ -2839,7 +2839,7 @@ const DXCACard = {
           <span :style="{color: clusterColor, fontWeight:600}">{{ online ?? '—' }}/{{ total ?? '—' }} clusters</span>
           <template v-if="alerts.length">
             <span>·</span>
-            <span style="color:var(--text)">🔔 {{ alerts[0].callsign }}<span v-if="alerts[0].band" style="color:var(--accent); margin-left:0.4em">{{ alerts[0].band }}</span><span style="color:var(--muted); margin-left:0.4em">{{ agoLong(alerts[0].time_unix) }}</span></span>
+            <span style="color:var(--text)">🔔 {{ alerts[0].callsign }}<span v-if="alerts[0].count > 1" style="color:var(--muted); margin-left:0.3em">({{ alerts[0].count }})</span><span v-if="alerts[0].band" style="color:var(--accent); margin-left:0.4em">{{ alerts[0].band }}</span><span style="color:var(--muted); margin-left:0.4em">{{ agoLong(alerts[0].time_unix) }}</span></span>
           </template>
         </span>
       </div>
@@ -2865,13 +2865,16 @@ const DXCACard = {
           <div class="dxcc-alerts">
             <div class="dxcc-alerts__title">LAST ALERTS · {{ alerts.length }}</div>
             <div class="dxcc-alerts__list" v-if="alerts.length">
-              <div v-for="(a, i) in alerts" :key="i" class="dxcc-alert dxcc-alert--src" :class="'dxcc-alert--' + sev(a.level)">
+              <div v-for="(a, i) in alerts" :key="i" class="dxcc-alert dxcc-alert--src" :class="'dxcc-alert--' + sev(a.level)"
+                   :title="[a.dxcc_name, 'from ' + (a.source || '?'), a.spotter && 'spotted by ' + a.spotter, a.count > 1 && a.count + ' alerts sent'].filter(Boolean).join(' · ')">
                 <span class="dxcc-alert__time">{{ ago(a.time_unix) }}</span>
                 <span class="dxcc-alert__freq">{{ a.band || '—' }}</span>
                 <span class="dxcc-alert__mode">{{ a.mode || '—' }}</span>
-                <span class="dxcc-alert__call">{{ a.callsign || '?' }}</span>
+                <!-- (n) = alerts sent for this call, band, mode and level. DXCA folds
+                     and counts them (v2.27.0); an older DXCA sends no count. -->
+                <span class="dxcc-alert__call">{{ a.callsign || '?' }}<span v-if="a.count > 1" class="dxcc-alert__n">({{ a.count }})</span></span>
                 <span class="dxcc-alert__entity">{{ a.dxcc_name || '' }}</span>
-                <span class="dxcc-alert__src" :title="a.spotter ? 'spotted by ' + a.spotter : ''">{{ a.source || '' }}</span>
+                <span class="dxcc-alert__src">{{ a.source || '' }}</span>
                 <span class="dxcc-alert__type" :style="{color: levelColor(a.level)}">{{ levelLabel(a.level) }}</span>
               </div>
             </div>

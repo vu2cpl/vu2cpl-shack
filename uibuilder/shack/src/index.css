@@ -600,12 +600,19 @@ html, body {
 .dxcc-alert__freq { color: var(--accent); }
 .dxcc-alert__mode { color: var(--muted); }
 .dxcc-alert__call { color: var(--text); font-weight: 700; }
+.dxcc-alert__n { color: var(--muted); font-weight: 400; margin-left: 0.3em; }
 .dxcc-alert__entity { color: var(--muted); text-align: right; font-size: 90%; }
 .dxcc-alert__type { font-weight: 700; padding-left: 6px; }
 /* DXCA card: a source column (cluster node / receiver) before the alert type. */
-/* The call keeps its full width (auto); the entity takes what is left and
-   ellipsizes. Source in the cluster-pill green, so it reads as the node. */
-.dxcc-alert--src { grid-template-columns: 34px 46px 36px auto minmax(0, 1fr) auto auto; }
+/* The call with its (n) and the alert type are never cut. The source gives way
+   first when a long call needs the room, and the entity takes what is left;
+   both are in the row's tooltip. ch, not px: --fs-xs grows with the window.
+   Source in the cluster-pill green, so it reads as the node. */
+.dxcc-alert--src {
+  grid-template-columns: 3.1ch 4.2ch 4.2ch max-content minmax(0, 1fr) minmax(0, max-content) max-content;
+  gap: 4px;
+  padding: 3px 6px;
+}
 .dxcc-alert--src .dxcc-alert__entity { white-space: nowrap; }
 .dxcc-alert__src { color: var(--green); font-size: 90%; max-width: 9ch; white-space: nowrap; }
 .dxcc-alert--red   { border-left: 3px solid var(--red);   }
