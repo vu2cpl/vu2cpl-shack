@@ -12,7 +12,7 @@ const { createApp, ref, reactive, computed, watch, onMounted, onUnmounted } = Vu
 // load" from "code loaded but signal broken" without DevTools).
 // Bump this on every deploy that touches connection logic.
 // =====================================================================
-window.__shackBuild = 'v72 · 2026-12-25 DXCA card: repeated alerts on one line with a count';
+window.__shackBuild = 'v73 · 2026-12-25 DXCA card: alert type spelled out (NEW DXCC)';
 
 // =====================================================================
 // Station hardware config — which cards appear on the dashboard.
@@ -2942,8 +2942,11 @@ const DXCACard = {
       if (s < 86400) return Math.floor(s / 3600) + ' h ago';
       return Math.floor(s / 86400) + ' d ago';
     }
-    const LABEL = { newDXCC: 'NEW!', newBand: 'NEW BAND', newMode: 'NEW MODE', newSlot: 'NEW SLOT',
-                    newZone: 'NEW ZONE', newState: 'NEW STATE', newIOTA: 'NEW IOTA', newGrid: 'NEW GRID' };
+    const LABEL = { newDXCC: 'NEW DXCC', newBand: 'NEW BAND', newMode: 'NEW MODE', newSlot: 'NEW SLOT',
+                    newZone: 'NEW ZONE', newState: 'NEW STATE', newIOTA: 'NEW IOTA', newGrid: 'NEW GRID',
+                    unconfDXCC: '? DXCC', unconfBand: '? BAND', unconfMode: '? MODE', unconfSlot: '? SLOT',
+                    unconfZone: '? ZONE', unconfState: '? STATE', unconfIOTA: '? IOTA', unconfGrid: '? GRID',
+                    marathon: 'MARATHON' };
     function levelLabel(l) { return LABEL[l] || l || ''; }
     function levelColor(l) {
       return ({ newDXCC: 'var(--red)', newBand: 'var(--accent)', newMode: 'var(--amber)',

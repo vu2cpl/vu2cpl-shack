@@ -10,6 +10,13 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-25
 
+### DXCA card: alert type spelled out, `NEW DXCC` (v73)
+
+Manoj, looking at the copy of this card on another station: "just says new... no dxcc, band, mode???". The card printed
+`NEW!` for a new DXCC and `NEW BAND` / `NEW MODE` for the rest, so a list of only new entities never said what was new.
+It now says `NEW DXCC`. The `?` (unconfirmed) levels and Marathon, which showed DXCA's raw key such as `unconfBand`, are
+`? BAND`, `? DXCC` … and `MARATHON`. Label text only; checked at 1440 and 375 px, the label is never cut.
+
 ### DXCA card: repeated alerts on one line with a count (v72)
 
 Manoj: DXCA lists the same spots many times, "can we reduce this and put (x)", also for alerts and the shack
