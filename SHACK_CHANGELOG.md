@@ -10,6 +10,14 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-25
 
+### Router card: visitors from the internet (v71)
+
+Manoj: "it doesnt have the data used etc??" The card now lists who from the internet is connected to the public
+services: place, IP, service, time connected, data used, plus who recently left, visitors per day and top countries.
+`router-visitors` on .109 (private repo ubersdr-box, `visitors/`; reads each connection's byte counters, read only)
+publishes retained `shack/router/listeners` every 15 s -> `rtr_in2` / `rtr_keep2` on the *Router* tab -> the same
+`GET /router/usage`. Places are looked up offline on .109 (DB-IP Lite); no address goes to an outside service.
+
 ### Router card on /shack (v70)
 
 Manoj saw Adersh VU24DX's OpenWrt Router card, had it adapted for VU2OY's MikroTik, then: "lets add a similar

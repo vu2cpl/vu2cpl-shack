@@ -1153,6 +1153,8 @@ the ubersdr box also running `meridian` (`192.168.1.109`).
 stays on the Mac) -> retained `shack/router/state` (about 30 KB: status, wan, hist, usage, hosts, events) -> `mqtt in`
 `rtr_in` -> `rtr_keep` (`flow.router_state`) -> `GET /router/usage` (`?summary=1` = header only). `RouterCard` polls it every
 10 s itself, no uibuilder feeder. All figures are computed in the Mac script; the tab only passes them on. `/shack` only.
+Visitors (v71): `router-visitors` on .109 (ubersdr-box `visitors/`) -> retained `shack/router/listeners` every 15 s ->
+`rtr_in2` -> `rtr_keep2` (`flow.router_listeners`) -> the `listeners` key of the same GET (null when older than 2 minutes).
 
 ### WAN Data (2026-11-07, on the Internet and network monitor tab)
 

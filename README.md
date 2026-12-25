@@ -405,6 +405,9 @@ left. The `router-usage` job on the Mac (private repo `vu2cpl/vlan-setup`, `scri
 UniFi gateway every 30 s (read only) and publishes retained `shack/router/state`; the *Router* flow tab keeps
 the last message and serves it at `GET /router/usage`. Per-device figures are the gateway's own daily history.
 No data for 2 minutes = the Mac is asleep or the job stopped. WAN Data stays the place for the ISP caps.
+*Visitors* (v71) shows who from the internet is connected to UberSDR, KiwiSDR, WebSDR, Meridian, DXCA and
+OpenWebRX: place (offline [DB-IP](https://db-ip.com) lookup), IP, time and data used. It comes from
+`router-visitors` on .109 (private repo `vu2cpl/ubersdr-box`, `visitors/`) as retained `shack/router/listeners`.
 Card by Adersh VU24DX (his OpenWrt Router card), adapted. Added 2026-12-25.
 
 ### RBN Skimmer Monitor

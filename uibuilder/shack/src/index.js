@@ -12,7 +12,7 @@ const { createApp, ref, reactive, computed, watch, onMounted, onUnmounted } = Vu
 // load" from "code loaded but signal broken" without DevTools).
 // Bump this on every deploy that touches connection logic.
 // =====================================================================
-window.__shackBuild = 'v70 · 2026-12-25 Router card: usage per WAN and per device';
+window.__shackBuild = 'v71 · 2026-12-25 Router card: visitors from the internet, with data used';
 
 // =====================================================================
 // Station hardware config — which cards appear on the dashboard.
@@ -4065,7 +4065,7 @@ const RxSwitchCard = {
 
 // === Router card (UniFi gateway) ===
 // Card by Adersh VU24DX (his OpenWrt Router card), adapted. Data: router_usage.py on the Mac -> retained
-// shack/router/state -> flow tab "Router" -> GET /router/usage
+// shack/router/state, and router-visitors on .109 -> shack/router/listeners; both -> flow tab "Router" -> GET /router/usage
 var OWRT = (function () {
   var N = 60, W = 480, H = 130;
 
@@ -4316,6 +4316,54 @@ var OWRT = (function () {
     }, ui);
   }
 
+  // ---- Listeners (who is connected to the SDRs right now, with location)
+  function dur(ms) {
+    var s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    return h ? h + 'h ' + m + 'm' : m ? m + 'm ' + (s % 60) + 's' : s + 's';
+  }
+  function ccPill(cc) {
+    return '<span style="display:inline-block;min-width:24px;text-align:center;font-size:10px;font-weight:700;padding:1px 4px;border-radius:3px;background:rgba(128,128,128,.3);margin-right:6px">' + esc(cc || '??') + '</span>';
+  }
+  function lrow(x, t, dim) {
+    var loc = x.city || x.country ? [x.city, x.country].filter(function (a) { return a; }).join(', ') : 'Unknown place';
+    return '<tr style="border-bottom:1px solid rgba(128,128,128,.25);' + (dim ? 'opacity:.7' : '') + '">' +
+      '<td style="padding:5px 4px"><div style="font-weight:600">' + ccPill(x.cc) + esc(loc) + '</div>' +
+      '<div style="font-size:11px;opacity:.65">' + esc(x.ip) + (x.isp ? ' · ' + esc(x.isp) : '') + (x.n > 1 ? ' · ' + x.n + ' connections' : '') + '</div></td>' +
+      '<td style="padding:5px 4px">' + esc(x.svc) + '</td>' +
+      '<td style="padding:5px 4px;text-align:right;white-space:nowrap">' + esc(t) + '</td>' +
+      '<td style="padding:5px 4px;text-align:right;white-space:nowrap;color:' + DN + '">' + esc(fmt.bytes(x.dn || 0)) + '</td></tr>';
+  }
+  function ltable(rows) {
+    return '<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;opacity:.75;border-bottom:1px solid rgba(128,128,128,.4)">' +
+      '<th style="padding:3px 4px">Visitor</th><th style="padding:3px 4px">Service</th><th style="padding:3px 4px;text-align:right">Online</th><th style="padding:3px 4px;text-align:right">Got</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  function listenersSection(D) {
+    var Lz = D.listeners, out = section('Visitors');
+    if (!Lz) return out + '<div style="opacity:.7;font-size:13px">Waiting for data…</div>';
+    var live = Lz.live || [], rec = Lz.recent || [], top = Lz.top || [];
+    out += '<div style="font-size:13px;margin-bottom:4px">Now <b>' + live.length + '</b> · unique visitors: today <b>' + (Lz.today || 0) + '</b> · yesterday ' + (Lz.yday || 0) +
+      ' · 7 days ' + (Lz.d7 || 0) + ' · 30 days ' + (Lz.d30 || 0) + '</div>';
+    out += live.length ? ltable(live.map(function (x) { return lrow(x, dur(Lz.ts - x.since)); }).join(''))
+                       : '<div style="opacity:.7;font-size:13px">Nobody connected right now.</div>';
+    if (rec.length) {
+      out += '<div style="font-size:13px;font-weight:600;margin:10px 0 2px">Recently left</div>' +
+        ltable(rec.map(function (x) { return lrow(x, dur(x.last - x.since), true); }).join(''));
+    }
+    if (top.length) {
+      var mx = top[0].n || 1;
+      out += '<div style="font-size:13px;font-weight:600;margin:10px 0 3px">Top countries — last 30 days (unique visitors)</div>' +
+        top.map(function (c) {
+          return '<div style="display:flex;align-items:center;gap:6px;font-size:12px;margin:2px 0">' + ccPill(c.cc) +
+            '<span style="width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(c.country || 'Unknown') + '</span>' +
+            '<span style="flex:1;background:rgba(128,128,128,.2);height:8px;border-radius:2px"><span style="display:block;height:8px;border-radius:2px;background:' + DN + ';width:' + Math.max(3, Math.round(c.n / mx * 100)) + '%"></span></span>' +
+            '<span style="width:28px;text-align:right">' + c.n + '</span></div>';
+        }).join('');
+    }
+    out += '<div style="font-size:11px;opacity:.65;margin-top:4px">People and programs connected from the internet. Got = data sent to them. Place is approximate, from ' +
+      '<a href="https://db-ip.com" target="_blank" rel="noopener" style="color:inherit">IP geolocation by DB-IP</a>.</div>';
+    return out;
+  }
+
   function eventsSection(D) {
     var T = { join: 'joined', leave: 'left', wan_up: 'internet up', wan_down: 'internet DOWN', failover: 'failover' };
     var h = (D.events || []).slice(0, 10).map(function (e) {
@@ -4354,7 +4402,7 @@ var OWRT = (function () {
 
     // ---- Data usage (daily / monthly totals, per interface)
     out += usageSection(D, ui);
-    out += hostsSection(D, ui) + eventsSection(D);
+    out += listenersSection(D) + hostsSection(D, ui) + eventsSection(D);
 
     return fold(out, ui);
   }
