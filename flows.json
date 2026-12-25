@@ -12478,5 +12478,100 @@
                 "ubersdr_agg"
             ]
         ]
+    },
+    {
+        "id": "rtr_tab",
+        "type": "tab",
+        "label": "Router",
+        "disabled": false,
+        "info": "UniFi gateway usage for the Router card on /shack.\n\nrouter_usage.py on the Mac (private repo vlan-setup, scripts/router-usage) reads the gateway every 30 s and publishes retained shack/router/state. This tab keeps the last message and serves it at GET /router/usage (?summary=1 = header numbers only).\n\nCard by Adersh VU24DX (OpenWrt Router card), adapted.",
+        "env": []
+    },
+    {
+        "id": "rtr_in",
+        "type": "mqtt in",
+        "z": "rtr_tab",
+        "name": "shack/router/state",
+        "topic": "shack/router/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "f4785be9863eab08",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 170,
+        "y": 80,
+        "wires": [
+            [
+                "rtr_keep"
+            ]
+        ]
+    },
+    {
+        "id": "rtr_keep",
+        "type": "function",
+        "z": "rtr_tab",
+        "name": "Keep router state",
+        "func": "let p = msg.payload;\nif (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { return null; } }\nif (!p || typeof p !== 'object' || !p.ts) return null;\nflow.set('router_state', p);\nnode.status({ fill: 'green', shape: 'dot', text: new Date(p.ts).toLocaleTimeString('en-GB') });\nreturn null;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 80,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "rtr_get",
+        "type": "http in",
+        "z": "rtr_tab",
+        "name": "",
+        "url": "/router/usage",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 170,
+        "y": 160,
+        "wires": [
+            [
+                "rtr_get_fn"
+            ]
+        ]
+    },
+    {
+        "id": "rtr_get_fn",
+        "type": "function",
+        "z": "rtr_tab",
+        "name": "GET router state",
+        "func": "const p = flow.get('router_state') || {};\nconst online = !!p.ts && Date.now() - p.ts < 120000;      // published every 30 s\nmsg.payload = msg.req.query.summary ? { status: p.status || {}, online } : Object.assign({}, p, { online });\nmsg.headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 160,
+        "wires": [
+            [
+                "rtr_res"
+            ]
+        ]
+    },
+    {
+        "id": "rtr_res",
+        "type": "http response",
+        "z": "rtr_tab",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 650,
+        "y": 160,
+        "wires": []
     }
 ]

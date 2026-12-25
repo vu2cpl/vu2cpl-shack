@@ -8,6 +8,16 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ---
 
+## 2026-12-25
+
+### Router card on /shack (v70)
+
+Manoj saw Adersh VU24DX's OpenWrt Router card, had it adapted for VU2OY's MikroTik, then: "lets add a similar
+card to our dashboard". Usage per WAN and per device from the UniFi gateway: `router-usage` on the Mac ->
+retained `shack/router/state` -> new flow tab *Router* (`rtr_tab`, 6 nodes) -> `GET /router/usage` ->
+`RouterCard` (`CARDS.router`, after WAN Data). Left out: usage per port forward (the gateway's counter did not
+move in a test download) and connection counts. WAN Data is unchanged.
+
 ## 2026-12-24
 
 ### HA: old Dishwasher dashboard deleted

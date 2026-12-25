@@ -12,7 +12,7 @@ const { createApp, ref, reactive, computed, watch, onMounted, onUnmounted } = Vu
 // load" from "code loaded but signal broken" without DevTools).
 // Bump this on every deploy that touches connection logic.
 // =====================================================================
-window.__shackBuild = 'v69 · 2026-12-07 Power card: powerstrip2/3 removed (spares)';
+window.__shackBuild = 'v70 · 2026-12-25 Router card: usage per WAN and per device';
 
 // =====================================================================
 // Station hardware config — which cards appear on the dashboard.
@@ -40,6 +40,7 @@ const CARDS = {
   rbn:       true,
   rpi:       true,
   network:   true,
+  router:    true,   // 2026-12-25: UniFi gateway usage per WAN and per device (shack/router/state)
   wan:       true,   // 2026-11-07: WAN1/WAN2 data usage vs the ISP caps (shack/wan/*)
   gpsntp:    true,
   ubersdr:   true,
@@ -4062,12 +4063,426 @@ const RxSwitchCard = {
   }
 };
 
+// === Router card (UniFi gateway) ===
+// Card by Adersh VU24DX (his OpenWrt Router card), adapted. Data: router_usage.py on the Mac -> retained
+// shack/router/state -> flow tab "Router" -> GET /router/usage
+var OWRT = (function () {
+  var N = 60, W = 480, H = 130;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function nums(a) {
+    var r = [];
+    for (var i = 0; i < (a || []).length; i++) if (a[i] != null && isFinite(a[i])) r.push(a[i]);
+    return r;
+  }
+  function maxOf(a) { return a.length ? Math.max.apply(null, a) : 0; }
+  function minOf(a) { return a.length ? Math.min.apply(null, a) : 0; }
+  function niceMax(v) {
+    if (!(v > 0)) return 1;
+    var e = Math.pow(10, Math.floor(Math.log(v) / Math.LN10)), f = v / e;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 4 ? 4 : f <= 8 ? 8 : 10) * e;
+  }
+
+  var fmt = {
+    load: function (v) { return v.toFixed(2); },
+    int: function (v) { return String(Math.round(v)); },
+    dbm: function (v) { return Math.round(v) + ' dBm'; },
+    rate: function (v) { return v.toFixed(2) + ' Mbit/s'; },
+    bytes: function (b) {
+      var u = ['B', 'KiB', 'MiB', 'GiB', 'TiB'], i = 0;
+      while (b >= 1024 && i < 4) { b /= 1024; i++; }
+      return b.toFixed(i ? 2 : 0) + ' ' + u[i];
+    },
+    bitsShort: function (bps) { return (bps / 1048576).toFixed(2) + ' Mibit/s'; },
+    bits: function (bps) { return (bps / 1048576).toFixed(2) + ' Mibit/s (' + fmt.bytes(bps / 8) + '/s)'; }
+  };
+
+  function chart(series, o) {
+    o = o || {};
+    var all = [];
+    series.forEach(function (s) { all = all.concat(nums(s.v)); });
+    var lo = o.min != null ? o.min : 0;
+    var hi = o.max != null ? o.max : (o.min != null ? Math.ceil(maxOf(all) / 5) * 5 + 5 : niceMax(maxOf(all) * 1.05));
+    if (!(hi > lo)) hi = lo + 1;
+    var f = o.fmt || fmt.int;
+    function Y(v) { v = Math.max(lo, Math.min(hi, v)); return H - (v - lo) / (hi - lo) * H; }
+    var step = W / (N - 1), g = '';
+    [0.25, 0.5, 0.75].forEach(function (q) {
+      var y = H - q * H;
+      g += '<line x1="0" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="rgba(128,128,128,.35)"/>' +
+        '<text x="6" y="' + (y - 3) + '" font-size="11" fill="currentColor" opacity=".85">' + esc(f(lo + q * (hi - lo))) + '</text>';
+    });
+    [['30m', 0], ['20m', W / 3], ['10m', 2 * W / 3]].forEach(function (m) {
+      g += '<line x1="' + m[1] + '" x2="' + m[1] + '" y1="0" y2="' + H + '" stroke="rgba(128,128,128,.35)"/>' +
+        '<text x="' + (m[1] + 4) + '" y="12" font-size="11" fill="currentColor" opacity=".85">' + m[0] + '</text>';
+    });
+    series.forEach(function (s) {
+      var v = s.v || [], n = v.length;
+      if (!n) return;
+      var pts = [], i, x;
+      for (i = 0; i < n; i++) {
+        x = W - (n - 1 - i) * step;
+        pts.push(x.toFixed(1) + ',' + (v[i] == null ? H : Y(v[i])).toFixed(1));
+      }
+      var line = 'M' + pts.join(' L');
+      var area = line + ' L' + W + ',' + H + ' L' + pts[0].split(',')[0] + ',' + H + ' Z';
+      g += '<path d="' + area + '" fill="' + s.c + '" fill-opacity=".35"/>' +
+        '<path d="' + line + '" fill="none" stroke="' + s.c + '" stroke-width="1.4"/>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.07)">' + g + '</svg>' +
+      '<div style="text-align:right;font-size:11px;opacity:.7;margin-top:2px">(30 minute window, 30 second interval)</div>';
+  }
+
+  function stats(rows, f) {
+    var h = '<table style="width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px">';
+    rows.forEach(function (r) {
+      var a = nums(r.v), cur = '—', avg = '—', pk = '—';
+      if (a.length) {
+        var sum = 0;
+        a.forEach(function (x) { sum += x; });
+        cur = f(a[a.length - 1]); avg = f(sum / a.length); pk = f(maxOf(a));
+      }
+      h += '<tr style="border-bottom:1px solid rgba(128,128,128,.25)">' +
+        '<td style="padding:5px 4px;white-space:nowrap;font-weight:600"><span style="border-bottom:2px solid ' + r.c + '">' + esc(r.n) + ':</span></td>' +
+        '<td style="padding:5px 4px">' + esc(cur) + '</td>' +
+        '<td style="padding:5px 4px;opacity:.7;white-space:nowrap">Average:</td><td style="padding:5px 4px">' + esc(avg) + '</td>' +
+        '<td style="padding:5px 4px;opacity:.7">Peak:</td><td style="padding:5px 4px">' + esc(pk) + '</td></tr>';
+    });
+    return h + '</table>';
+  }
+
+  // sections are emitted with start markers, then folded into click-to-expand blocks by fold()
+  function section(t) { return '\u0001' + t + '\u0002'; }
+  var CLOSED = { 'Usage per device': 1, 'Joined / left': 1 };   // collapsed until tapped
+  function isOpen(ui, t) { return ui.open && ui.open[t] !== undefined ? !!ui.open[t] : !CLOSED[t]; }
+  function fold(out, ui) {
+    var parts = out.split('\u0001'), res = parts[0], i, j, t, open;
+    for (i = 1; i < parts.length; i++) {
+      j = parts[i].indexOf('\u0002'); t = parts[i].slice(0, j); open = isOpen(ui, t);
+      res += '<div data-owrt="sec:' + esc(t) + '" style="cursor:pointer;font-weight:700;font-size:15px;margin:14px 0 4px;padding:6px 2px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(128,128,128,.35)">' +
+        '<span style="font-size:11px;width:12px;opacity:.8">' + (open ? '▼' : '▶') + '</span>' + esc(t) + '</div>' +
+        (open ? '<div>' + parts[i].slice(j + 1) + '</div>' : '');
+    }
+    return res;
+  }
+  function tabs(kind, items, sel) {
+    var h = '<div style="display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px">';
+    items.forEach(function (it) {
+      var on = it.id === sel;
+      h += '<button type="button" data-owrt="' + kind + ':' + esc(it.id) + '" style="cursor:pointer;color:inherit;font:inherit;font-size:12px;padding:3px 8px;border-radius:3px;border:1px solid rgba(128,128,128,.5);background:' + (on ? 'rgba(0,148,206,.4)' : 'transparent') + '">' + esc(it.label) + '</button>';
+    });
+    return h + '</div>';
+  }
+  function fmtUp(s) {
+    if (s == null) return '—';
+    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+    return (d ? d + 'd ' : '') + (h || d ? h + 'h ' : '') + m + 'm';
+  }
+
+
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DN = '#3b82f6', UPc = '#22c55e';
+
+  // grouped bar chart: dn (blue) + up (green) per category, tooltip per bar group
+  function bars(labels, dn, up, tipLabels, every) {
+    var BW = 480, BH = 150, PH = 124;
+    var m = Math.max(maxOf(nums(dn)), maxOf(nums(up)));
+    var max = m > 0 ? niceMax(m * 1.05) : 1048576;
+    var n = labels.length, slot = BW / n, bw = Math.max(1.5, slot * 0.38), g = '';
+    [0.25, 0.5, 0.75].forEach(function (q) {
+      var y = PH - q * PH;
+      g += '<line x1="0" x2="' + BW + '" y1="' + y + '" y2="' + y + '" stroke="rgba(128,128,128,.35)"/>' +
+        '<text x="4" y="' + (y - 3) + '" font-size="10" fill="currentColor" opacity=".85">' + esc(fmt.bytes(q * max)) + '</text>';
+    });
+    for (var i = 0; i < n; i++) {
+      var x0 = i * slot + slot * 0.1, a = dn[i] || 0, b = up[i] || 0;
+      var ha = a / max * PH, hb = b / max * PH;
+      g += '<g><title>' + esc(tipLabels[i]) + '  ↓ ' + esc(fmt.bytes(a)) + '  ↑ ' + esc(fmt.bytes(b)) + '</title>' +
+        '<rect x="' + x0.toFixed(1) + '" y="' + (PH - ha).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(ha, a > 0 ? 1 : 0).toFixed(1) + '" fill="' + DN + '"/>' +
+        '<rect x="' + (x0 + bw).toFixed(1) + '" y="' + (PH - hb).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(hb, b > 0 ? 1 : 0).toFixed(1) + '" fill="' + UPc + '"/>' +
+        '<rect x="' + (i * slot).toFixed(1) + '" y="0" width="' + slot.toFixed(1) + '" height="' + PH + '" fill="transparent"/></g>';
+      if (i % every === 0 || i === n - 1) {
+        g += '<text x="' + (i * slot + slot / 2).toFixed(1) + '" y="' + (BH - 6) + '" font-size="10" text-anchor="middle" fill="currentColor" opacity=".85">' + esc(labels[i]) + '</text>';
+      }
+    }
+    g += '<line x1="0" x2="' + BW + '" y1="' + PH + '" y2="' + PH + '" stroke="rgba(128,128,128,.6)"/>';
+    return '<svg viewBox="0 0 ' + BW + ' ' + BH + '" style="width:100%;height:auto;display:block;border:1px solid rgba(128,128,128,.4);background:rgba(128,128,128,.07)">' + g + '</svg>';
+  }
+  function sum(a) { var t = 0; nums(a).forEach(function (x) { t += x; }); return t; }
+  function legend(a, b) {
+    return '<div style="font-size:12px;margin:3px 0 0"><span style="color:' + DN + '">■</span> ' + esc(a || 'Down') + ' &nbsp; <span style="color:' + UPc + '">■</span> ' + esc(b || 'Up') + '</div>';
+  }
+
+  function usageSection(D, ui) {
+    var U = D.usage, out = section('Data usage');
+    if (!U || !U.sum || !Object.keys(U.sum).length) {
+      return out + '<div style="opacity:.7;font-size:13px">Collecting… totals start counting from the first data received.</div>';
+    }
+    var wanList = U.wan || [];
+    function isMain(d) { return wanList.indexOf(d) >= 0; }
+    function isWan(d) { return isMain(d) || /^(wan|wwan|pppoe-|usb)/.test(d); }
+    function rank(d) { return isMain(d) ? 0 : isWan(d) ? 1 : /^lan\d+$/.test(d) ? 2 : d === 'br-lan' ? 3 : /^phy/.test(d) ? 4 : 5; }
+    var devs = Object.keys(U.sum).sort(function (a, b) { return rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0); });
+    var PL = U.labels || {};
+    function label(d) { return PL[d] ? PL[d] + ' (' + d + ')' : isMain(d) ? 'Internet (' + d + ')' : isWan(d) ? d + ' (uplink)' : d; }
+
+    var per = ui.per || 'today';
+    out += tabs('per', [{ id: 'today', label: 'Today' }, { id: 'yday', label: 'Yesterday' }, { id: 'month', label: 'This month' }, { id: 'lmonth', label: 'Last month' }], per);
+    var rows = devs.map(function (d) {
+      var v = (U.sum[d] || {})[per] || [0, 0];
+      var dn = isWan(d) ? v[0] : v[1], up = isWan(d) ? v[1] : v[0];
+      return '<tr style="border-bottom:1px solid rgba(128,128,128,.25)"><td style="padding:5px 4px;font-weight:600">' + esc(label(d)) +
+        '</td><td style="padding:5px 4px;text-align:right;color:' + DN + '">' + esc(fmt.bytes(dn)) +
+        '</td><td style="padding:5px 4px;text-align:right;color:' + UPc + '">' + esc(fmt.bytes(up)) +
+        '</td><td style="padding:5px 4px;text-align:right">' + esc(fmt.bytes(dn + up)) + '</td></tr>';
+    }).join('');
+    out += '<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;opacity:.75;border-bottom:1px solid rgba(128,128,128,.4)">' +
+      '<th style="padding:3px 4px">Interface</th><th style="padding:3px 4px;text-align:right">Down</th><th style="padding:3px 4px;text-align:right">Up</th><th style="padding:3px 4px;text-align:right">Total</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div style="font-size:11px;opacity:.65;margin-top:3px">Down = download, Up = upload.</div>';
+
+    var sel = ui.ud && U.daily[ui.ud] ? ui.ud : (U.daily[wanList[0]] ? wanList[0] : devs[0]);
+    var dd = U.daily[sel] || { rx: [], tx: [] }, mm = U.monthly[sel] || { rx: [], tx: [] };
+    var w = isWan(sel), ddn = w ? dd.rx : dd.tx, dup = w ? dd.tx : dd.rx, mdn = w ? mm.rx : mm.tx, mup = w ? mm.tx : mm.rx;
+    out += '<div style="font-size:12px;opacity:.75;margin-top:12px">Per day / per month</div>' +
+      tabs('ud', devs.map(function (d) { return { id: d, label: label(d) }; }), sel);
+    out += '<div style="font-size:13px;font-weight:600;margin:4px 0 2px">Last 30 days — ↓ ' + esc(fmt.bytes(sum(ddn))) + ' · ↑ ' + esc(fmt.bytes(sum(dup))) + '</div>' +
+      bars(U.dates.map(function (k) { return String(parseInt(k.slice(8), 10)); }), ddn, dup, U.dates, 5) + legend();
+    out += '<div style="font-size:13px;font-weight:600;margin:10px 0 2px">Last 12 months — ↓ ' + esc(fmt.bytes(sum(mdn))) + ' · ↑ ' + esc(fmt.bytes(sum(mup))) + '</div>' +
+      bars(U.months.map(function (k) { return MON[parseInt(k.slice(5), 10) - 1]; }), mdn, mup, U.months, 1) + legend();
+    return out;
+  }
+
+  // generic "ranked table + per-row charts" used for devices (nlbwmon) and services (port forwards)
+  function groupSection(o, ui) {
+    var Hh = o.data, out = section(o.title);
+    if (!Hh || !Hh.list || !Hh.list.length) return out + '<div style="opacity:.7;font-size:13px">' + esc(o.empty) + '</div>';
+    var per = ui[o.perKey] || 'today';
+    out += tabs(o.perKey, [{ id: 'today', label: 'Today' }, { id: 'yday', label: 'Yesterday' }, { id: 'month', label: 'This month' }, { id: 'lmonth', label: 'Last month' }], per);
+    var rows = Hh.list.map(function (h) {
+      var v = (h.sum || {})[per] || [0, 0];
+      return { h: h, dn: v[0], up: v[1], t: v[0] + v[1] };
+    }).filter(function (r) { return r.t > 0; }).sort(function (a, b) { return b.t - a.t; });
+    if (!rows.length) return out + '<div style="opacity:.7;font-size:13px">No usage recorded for this period yet.</div>';
+
+    var hasAll = !!(Hh.daily && Hh.daily.__all);
+    var sel = ui[o.selKey] && (ui[o.selKey] === '__all' || Hh.list.some(function (h) { return o.id(h) === ui[o.selKey]; })) ? ui[o.selKey] : null;
+    if (sel === '__all' && !hasAll) sel = null;
+    if (!sel && hasAll) sel = '__all';                       // default: combined chart, no single device picked
+    if (!sel) { for (var i = 0; i < rows.length; i++) { if (Hh.daily && Hh.daily[o.id(rows[i].h)]) { sel = o.id(rows[i].h); break; } } }
+    if (!sel) sel = o.id(rows[0].h);
+    var isAll = sel === '__all';
+    var tdn = 0, tup = 0;
+    var tr = rows.map(function (r) {
+      tdn += r.dn; tup += r.up;
+      var on = o.id(r.h) === sel;
+      return '<tr data-owrt="' + o.selKey + ':' + esc(o.id(r.h)) + '" style="cursor:pointer;border-bottom:1px solid rgba(128,128,128,.25);background:' + (on ? 'rgba(0,148,206,.25)' : 'transparent') + '">' +
+        '<td style="padding:5px 4px"><div style="font-weight:600">' + esc(o.nm(r.h)) + '</div><div style="font-size:11px;opacity:.65">' + esc(o.sub(r.h)) + '</div></td>' +
+        '<td style="padding:5px 4px;text-align:right;color:' + DN + '">' + esc(fmt.bytes(r.dn)) + '</td>' +
+        '<td style="padding:5px 4px;text-align:right;color:' + UPc + '">' + esc(fmt.bytes(r.up)) + '</td>' +
+        '<td style="padding:5px 4px;text-align:right">' + esc(fmt.bytes(r.t)) + '</td></tr>';
+    }).join('');
+    out += '<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;opacity:.75;border-bottom:1px solid rgba(128,128,128,.4)">' +
+      '<th style="padding:3px 4px">' + esc(o.col) + '</th><th style="padding:3px 4px;text-align:right">' + esc(o.dnLbl) + '</th><th style="padding:3px 4px;text-align:right">' + esc(o.upLbl) + '</th><th style="padding:3px 4px;text-align:right">Total</th></tr></thead><tbody>' + tr +
+      '<tr data-owrt="' + o.selKey + ':__all" style="cursor:pointer;font-weight:700;background:' + (isAll ? 'rgba(0,148,206,.25)' : 'transparent') + '"><td style="padding:5px 4px">' + esc(o.all) + '</td><td style="padding:5px 4px;text-align:right">' + esc(fmt.bytes(tdn)) + '</td><td style="padding:5px 4px;text-align:right">' + esc(fmt.bytes(tup)) + '</td><td style="padding:5px 4px;text-align:right">' + esc(fmt.bytes(tdn + tup)) + '</td></tr></tbody></table>' +
+      '<div style="font-size:11px;opacity:.65;margin-top:3px">' + esc(o.note) + '</div>';
+
+    var selH = isAll ? null : Hh.list.filter(function (h) { return o.id(h) === sel; })[0];
+    var selNm = isAll ? o.all : o.nm(selH);
+    var dd = (Hh.daily || {})[sel], mm = (Hh.monthly || {})[sel];
+    if (dd && mm) {
+      out += '<div style="font-size:13px;font-weight:600;margin:12px 0 2px">' + esc(selNm) + ' — last 30 days: ↓ ' + esc(fmt.bytes(sum(dd.rx))) + ' · ↑ ' + esc(fmt.bytes(sum(dd.tx))) + '</div>' +
+        bars(Hh.dates.map(function (k) { return String(parseInt(k.slice(8), 10)); }), dd.rx, dd.tx, Hh.dates, 5) + legend(o.dnLbl, o.upLbl) +
+        '<div style="font-size:13px;font-weight:600;margin:10px 0 2px">' + esc(selNm) + ' — last 12 months: ↓ ' + esc(fmt.bytes(sum(mm.rx))) + ' · ↑ ' + esc(fmt.bytes(sum(mm.tx))) + '</div>' +
+        bars(Hh.months.map(function (k) { return MON[parseInt(k.slice(5), 10) - 1]; }), mm.rx, mm.tx, Hh.months, 1) + legend(o.dnLbl, o.upLbl);
+    } else {
+      out += '<div style="font-size:12px;opacity:.7;margin-top:10px">Charts are kept for the 12 busiest rows over the last 30 days.</div>';
+    }
+    return out;
+  }
+
+  function hostsSection(D, ui) {
+    return groupSection({
+      title: 'Usage per device', data: D.hosts, perKey: 'hper', selKey: 'hd',
+      empty: 'Waiting for the gateway’s per-device history…',
+      id: function (h) { return h.mac; },
+      nm: function (h) { return h.name || h.ip || h.mac; },
+      sub: function (h) { return (h.name && h.ip ? h.ip + ' · ' : '') + h.mac; },
+      col: 'Device', dnLbl: 'Down', upLbl: 'Up', all: 'All devices',
+      note: 'Internet traffic routed through the router, per device (tap a row for its charts). Down = downloaded, Up = uploaded.'
+    }, ui);
+  }
+
+  function eventsSection(D) {
+    var T = { join: 'joined', leave: 'left', wan_up: 'internet up', wan_down: 'internet DOWN', failover: 'failover' };
+    var h = (D.events || []).slice(0, 10).map(function (e) {
+      return '<div style="font-size:12px;padding:2px 4px">' + esc(new Date(e.ts).toLocaleTimeString('en-GB')) + ' · ' + esc(e.name) + ' ' + esc(T[e.type] || e.type) + '</div>';
+    }).join('');
+    return section('Joined / left') + (h || '<div style="opacity:.7;font-size:13px">Nothing yet.</div>');
+  }
+
+  function render(D, ui) {
+    D = D || {}; ui = ui || {};
+    var S = D.status || {}, HS = D.hist || {}, out = '';
+
+    var wan = ((D.wan || {}).ifaces || []).map(function (i) {
+      return esc(i.name) + ' <b style="color:' + (i.up ? '#22c55e' : '#ef4444') + '">' + (i.up ? 'UP' : 'DOWN') + '</b>';
+    }).join(' · ');
+    out += '<div style="font-size:13px;opacity:.9">WAN ' + (wan || '—') + ' · default ' + esc(S.wan_dev || '—') +
+      ' · CPU ' + (S.cpu == null ? '—' : S.cpu + '%') + ' · Mem ' + (S.mem_pct == null ? '—' : S.mem_pct + '%') +
+      ' · up ' + fmtUp(S.uptime) + ' · ' + (D.devices || 0) + ' devices online</div>' +
+      (D.online === false ? '<div style="font-size:13px;color:#ef4444">No new data for 2 minutes or more: is the Mac asleep, or the router-usage job stopped?</div>' : '');
+
+    // ---- Load
+    var L = HS.load || {};
+    out += section('System load') +
+      chart([{ v: L.a, c: '#ef4444' }, { v: L.b, c: '#f97316' }, { v: L.c, c: '#eab308' }], { fmt: fmt.load }) +
+      stats([{ n: '1 min', c: '#ef4444', v: L.a }, { n: '5 min', c: '#f97316', v: L.b }, { n: '15 min', c: '#eab308', v: L.c }], fmt.load);
+
+    // ---- Bandwidth
+    var net = HS.net || {}, devs = Object.keys(net);
+    var bw = ui.bw && net[ui.bw] ? ui.bw : (net[S.wan_dev] ? S.wan_dev : devs[0]);
+    out += section('Bandwidth');
+    if (bw) {
+      out += tabs('bw', devs.map(function (d) { return { id: d, label: d }; }), bw) +
+        chart([{ v: net[bw].rx, c: '#3b82f6' }, { v: net[bw].tx, c: '#22c55e' }], { fmt: fmt.bitsShort }) +
+        stats([{ n: 'Inbound', c: '#3b82f6', v: net[bw].rx }, { n: 'Outbound', c: '#22c55e', v: net[bw].tx }], fmt.bits);
+    } else out += '<div style="opacity:.7;font-size:13px">Waiting for data…</div>';
+
+    // ---- Data usage (daily / monthly totals, per interface)
+    out += usageSection(D, ui);
+    out += hostsSection(D, ui) + eventsSection(D);
+
+    return fold(out, ui);
+  }
+
+  // data-owrt="bw:wan1"  ->  updates ui, returns true when changed
+  function click(v, ui) {
+    var i = String(v || '').indexOf(':');
+    if (i < 0) return false;
+    var k = v.slice(0, i), val = v.slice(i + 1);
+    if (k === 'bw') { ui.bw = val; return true; }
+    if (k === 'per') { ui.per = val; return true; }
+    if (k === 'ud') { ui.ud = val; return true; }
+    if (k === 'hper') { ui.hper = val; return true; }
+    if (k === 'hd') { ui.hd = val; return true; }
+    if (k === 'sec') { ui.open = ui.open || {}; ui.open[val] = !isOpen(ui, val); return true; }
+    return false;
+  }
+
+  return { render: render, click: click, fmt: fmt };
+})();
+
+const RouterCard = {
+  template: `
+    <div class="card">
+      <div class="card__header" @click="toggle">
+        <span class="chev">{{ expanded ? '▼' : '▶' }}</span>
+        <span>Router</span>
+        <span v-if="!expanded" class="summary">
+          <span :style="{color:'var(--accent)', fontWeight:600}">↓{{ num(st.rx_mbps) }} ↑{{ num(st.tx_mbps) }} Mb/s</span>
+        </span>
+      </div>
+      <div class="card__body" :class="{ 'is-collapsed': !expanded }">
+        <div v-if="!raw" style="opacity:.7;font-style:italic;padding:6px">Waiting for router data…</div>
+        <div ref="box" @click="onClick"></div>
+      </div>
+    </div>
+  `,
+  setup() {
+    const expanded = ref(false);
+    const raw = Vue.shallowRef(null);
+    const ui = reactive({ bw: '' });
+    const st = computed(() => (raw.value && raw.value.status) || {});
+    const html = computed(() => (expanded.value && raw.value) ? OWRT.render(raw.value, ui) : '');
+    const num = (v) => (v == null ? '—' : Number(v).toFixed(v >= 10 ? 0 : 1));
+
+    function onClick(e) {
+      let t = e.target;
+      while (t && t !== e.currentTarget && !(t.getAttribute && t.getAttribute('data-owrt'))) t = t.parentNode;
+      if (t && t !== e.currentTarget) OWRT.click(t.getAttribute('data-owrt'), ui);
+    }
+
+    // Repaint without losing the reader's place: a plain v-html swap every 3 s collapses the card for an instant,
+    // the browser clamps the scroll position and the page jumps back to the top (very noticeable on phones).
+    // So: pause repainting while the user is touching/scrolling, keep the old height during the swap and
+    // restore the scroll offsets afterwards.
+    const box = ref(null);
+    let lastHtml = '', touching = false, lastAct = 0, timer = null, forceNext = false;
+    // While collapsed only the header numbers are fetched.
+    let pollT = null, gone = false;
+    async function poll() {
+      clearTimeout(pollT);
+      const full = expanded.value;
+      try {
+        const r = await fetch('/router/usage' + (full ? '' : '?summary=1'), { credentials: 'same-origin' });
+        if (r.ok) { const d = await r.json(); if (full === expanded.value) raw.value = full ? d : Object.assign({}, raw.value, d); }
+      } catch (e) { console.warn('[router]', e.message); }
+      clearTimeout(pollT);
+      if (!gone) pollT = setTimeout(poll, 10000);
+    }
+    function toggle() { expanded.value = !expanded.value; if (expanded.value) { forceNext = true; poll(); } }   // opening draws at once
+    const actStart = () => { touching = true; lastAct = Date.now(); };
+    const actEnd = () => { touching = false; lastAct = Date.now(); };
+    const act = () => { lastAct = Date.now(); };
+    function scrollers(el) {
+      const a = []; let p = el.parentNode;
+      while (p && p !== document.body && p.nodeType === 1) {
+        const cs = window.getComputedStyle(p);
+        if (/(auto|scroll)/.test(cs.overflowY) && p.scrollHeight > p.clientHeight) a.push([p, p.scrollTop]);
+        p = p.parentNode;
+      }
+      return a;
+    }
+    function paint() {
+      const el = box.value; if (!el) return;
+      const h = html.value;
+      if (h === lastHtml) return;
+      if (!forceNext && (touching || Date.now() - lastAct < 2000)) { clearTimeout(timer); timer = setTimeout(paint, 500); return; }
+      forceNext = false;
+      const y = window.pageYOffset, keep = scrollers(el);
+      el.style.minHeight = el.offsetHeight + 'px';
+      el.innerHTML = h; lastHtml = h;
+      window.scrollTo(0, y);
+      keep.forEach((k) => { k[0].scrollTop = k[1]; });
+      requestAnimationFrame(() => { el.style.minHeight = ''; });
+    }
+    Vue.watch(html, paint, { flush: 'post' });
+
+    onMounted(() => {
+      window.addEventListener('touchstart', actStart, { passive: true });
+      window.addEventListener('touchend', actEnd, { passive: true });
+      window.addEventListener('touchcancel', actEnd, { passive: true });
+      window.addEventListener('touchmove', act, { passive: true });
+      window.addEventListener('wheel', act, { passive: true });
+      poll();
+      paint();
+    });
+    Vue.onUnmounted(() => {
+      gone = true; clearTimeout(pollT);
+      clearTimeout(timer);
+      window.removeEventListener('touchstart', actStart); window.removeEventListener('touchend', actEnd);
+      window.removeEventListener('touchcancel', actEnd); window.removeEventListener('touchmove', act);
+      window.removeEventListener('wheel', act);
+    });
+
+    // user taps a tab/row: repaint immediately
+    const _click = onClick;
+    function onClick2(e) { _click(e); lastAct = 0; touching = false; clearTimeout(timer); Vue.nextTick(paint); }
+
+    return { expanded, raw, st, html, num, onClick: onClick2, box, toggle };
+  }
+};
+
 // === Root app ===
 // Two views (2026-11-17): "Shack" (every card, the default on every load) and "Outlets"
 // (the Smarteefi outlets only). v-show, not v-if, so both stay mounted and keep their
 // uibuilder.onTopic handlers and state while hidden.
 const App = {
-  components: { TopBar, LightningCard, DXCCCard, DXCACard, NetworkCard, RPiCard, PowerCard, SolarCard, FlexCard, SPECard, LP700Card, RotatorCard, GpsNtpCard, RBNCard, UberSdrCard, OpenWebRxCard, WanUsageCard, OutletsCard, RxSwitchCard },
+  components: { TopBar, LightningCard, DXCCCard, DXCACard, NetworkCard, RPiCard, PowerCard, SolarCard, FlexCard, SPECard, LP700Card, RotatorCard, GpsNtpCard, RBNCard, UberSdrCard, OpenWebRxCard, WanUsageCard, OutletsCard, RxSwitchCard, RouterCard },
   template: `
     <TopBar />
     <div v-if="CARDS.outlets" class="viewtabs">
@@ -4094,6 +4509,7 @@ const App = {
       <RPiCard       v-if="CARDS.rpi" />
       <NetworkCard   v-if="CARDS.network" />
       <WanUsageCard  v-if="CARDS.wan" />
+      <RouterCard    v-if="CARDS.router" />
       <GpsNtpCard    v-if="CARDS.gpsntp" />
     </div>
   `,

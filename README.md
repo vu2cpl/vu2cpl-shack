@@ -397,6 +397,16 @@ down/up, today, daily average, days left, the projected total, and the GB/day th
 keeps it under the cap (or how far over it is). Both show *stale* after 2 h
 without an update. Added 2026-11-07.
 
+### Router (usage per WAN and per device)
+
+Card on `/shack` only (v70), next to WAN Data: gateway load, WAN speed (30 minutes), usage per WAN and per
+device for today / yesterday / this and last month with 30-day and 12-month charts, and devices that joined or
+left. The `router-usage` job on the Mac (private repo `vu2cpl/vlan-setup`, `scripts/router-usage/`) reads the
+UniFi gateway every 30 s (read only) and publishes retained `shack/router/state`; the *Router* flow tab keeps
+the last message and serves it at `GET /router/usage`. Per-device figures are the gateway's own daily history.
+No data for 2 minutes = the Mac is asleep or the job stopped. WAN Data stays the place for the ISP caps.
+Card by Adersh VU24DX (his OpenWrt Router card), adapted. Added 2026-12-25.
+
 ### RBN Skimmer Monitor
 
 Reverse Beacon Network monitoring — tracks how the VU2CPL signal is
