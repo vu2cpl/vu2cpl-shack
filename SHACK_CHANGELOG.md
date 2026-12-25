@@ -10,6 +10,13 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-25
 
+### Build number always shown in the top bar (v74)
+
+The page's build was only in the diagnostic strip, which shows when the page is OFFLINE, so on a working page the only
+version in sight was DXCA's own on its card (`v2.27.0`). `/shack` now shows the build in small grey text next to LIVE /
+OFFLINE, with the full build text on hover, and the offline strip no longer repeats it. Checked live and offline at 1440
+and 375 px. Same change on VU2OY's dashboard (`v69.4`).
+
 ### DXCA card: alert type spelled out, `NEW DXCC` (v73)
 
 Manoj, looking at the copy of this card on another station: "just says new... no dxcc, band, mode???". The card printed

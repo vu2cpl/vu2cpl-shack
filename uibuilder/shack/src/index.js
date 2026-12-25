@@ -12,7 +12,7 @@ const { createApp, ref, reactive, computed, watch, onMounted, onUnmounted } = Vu
 // load" from "code loaded but signal broken" without DevTools).
 // Bump this on every deploy that touches connection logic.
 // =====================================================================
-window.__shackBuild = 'v73 · 2026-12-25 DXCA card: alert type spelled out (NEW DXCC)';
+window.__shackBuild = 'v74 · 2026-12-25 Build number always shown in the top bar';
 
 // =====================================================================
 // Station hardware config — which cards appear on the dashboard.
@@ -3390,10 +3390,13 @@ const TopBar = {
             <span class="dot"></span>
             <span>{{ connected ? 'LIVE' : 'OFFLINE' }}</span>
           </span>
+          <!-- This page's build, always shown, so a stale page is easy to spot.
+               Not DXCA's version, which is on the DXCA card. -->
+          <span class="conn-build" :title="'Dashboard build ' + buildFull">{{ buildShort }}</span>
           <!-- Diagnostic strip — only visible when OFFLINE. Shows which
                of the 4 heartbeat paths are firing so we can debug on the
                device without Safari DevTools. Format:
-                 v5 · uib7.6.2 · wrap=YES · oT3 oM7 dU0 dS0 · ∞s
+                 uib7.6.2 · wrap=YES · oT3 oM7 dU0 dS0 · ∞s
                oT = onTopic-wrap bumps, oM = onChange('msg') bumps,
                dU = document uibuilder:msg, dS = uibuilder:stdMsgReceived. -->
           <span v-if="!connected" class="conn-diag" :title="diagText">{{ diagShort }}</span>
@@ -3417,6 +3420,8 @@ const TopBar = {
     const diagShort  = ref('');
     const diagText   = ref('');
     const connected  = ref(false);
+    const buildFull  = window.__shackBuild || '?';
+    const buildShort = buildFull.split(' ')[0];      // "v74"
     const LIVE_WINDOW_MS = 8000;
     const pad = (n) => String(n).padStart(2, '0');
     function tick() {
@@ -3432,10 +3437,8 @@ const TopBar = {
       connected.value = (ageMs < LIVE_WINDOW_MS) || ioConn;
       // Diagnostic strip when offline
       const p = window.__shackPaths || {};
-      const build = window.__shackBuild || '?';
-      diagShort.value = '' +
-        build.split(' ')[0] +                          // "v5"
-        ' · uib' + (p.uibuilderVersion || '?') +
+      diagShort.value =
+        'uib' + (p.uibuilderVersion || '?') +
         ' · wrap=' + (p.wrapInstalled ? 'Y' : 'N') +
         ' · oT' + (p.onTopicBumps     || 0) +
         ' oM' + (p.onChangeMsgBumps   || 0) +
@@ -3443,7 +3446,7 @@ const TopBar = {
         ' dS' + (p.domStdMsgBumps     || 0) +
         ' · ioC=' + (p.ioConnectedSeen == null ? '?' : (p.ioConnectedSeen ? 'Y' : 'N')) +
         ' · ' + lastMsgAge.value + 's';
-      diagText.value = 'No msgs received in last ' + lastMsgAge.value + 's. Build ' + build +
+      diagText.value = 'No msgs received in last ' + lastMsgAge.value + 's. Build ' + buildFull +
         ', uibuilder ' + (p.uibuilderVersion || '?') +
         ', onTopic-wrap ' + (p.wrapInstalled ? 'installed' : 'NOT installed') +
         ', counts onTopic=' + (p.onTopicBumps || 0) +
@@ -3453,7 +3456,7 @@ const TopBar = {
         ', ioConnected=' + (p.ioConnectedSeen == null ? 'never seen' : p.ioConnectedSeen);
     }
     tick(); setInterval(tick, 500);   // 500ms so pill responds within a sec
-    return { utc, ist, sr, ss, lastMsgAge, diagShort, diagText, connected };
+    return { utc, ist, sr, ss, lastMsgAge, diagShort, diagText, connected, buildFull, buildShort };
   }
 };
 

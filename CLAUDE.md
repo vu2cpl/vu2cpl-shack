@@ -1619,7 +1619,8 @@ stays). For the 5 stand-alone subsystems (SPE, LP-700, Solar, DXCC,
 RBN) it also sets `"disabled": true` on the flow tab so background
 polling stops. Bump `window.__shackBuild` when editing card render
 logic so the on-screen build stamp distinguishes "code didn't load"
-from "code loaded but signal broken".
+from "code loaded but signal broken". Since v74 the first word of it
+("v74") is always shown in the top bar next to LIVE, so keep it short.
 
 **The Vue app is host-relative — no network hardcodes.** Every `fetch()`
 is a relative path (`/lightning/*`, `/dxcc/*`, `/rotator/*`) and all

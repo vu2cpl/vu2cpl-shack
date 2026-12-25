@@ -348,6 +348,12 @@ html, body {
 /* Diagnostic strip shown next to the OFFLINE pill — exposes which of
    the 4 heartbeat paths are firing so we can debug on the device
    without Safari DevTools. Wraps to a 2nd line on narrow screens. */
+.conn-build {                     /* build number beside LIVE / OFFLINE */
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
 .conn-diag {
   display: inline-block;
   font-family: var(--font-mono);
