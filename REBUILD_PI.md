@@ -379,6 +379,28 @@ Then restart Node-RED:
 sudo systemctl restart nodered
 ```
 
+### Login for the live data (do this once Step 5 has cloned the repo)
+
+The block above protects pages only. The live data sockets of `/shack` and `/ui` stay open until this is done too.
+In `~/.node-red/settings.js` change the first line and add the second:
+
+```javascript
+httpNodeAuth: require("/home/vu2cpl/.node-red/projects/vu2cpl-shack/dashboard_login.js")({ user: "vu2cpl", pass: "<your bcrypt hash>" }),
+
+ui: {
+    path: "ui",
+    ioMiddleware: require("/home/vu2cpl/.node-red/projects/vu2cpl-shack/dashboard_login.js").io,
+    // auth: as above
+```
+
+Create the hook for `/shack` (the folder is gitignored), then restart Node-RED:
+
+```bash
+echo 'module.exports = require("/home/vu2cpl/.node-red/projects/vu2cpl-shack/dashboard_login.js").io;' > ~/.node-red/projects/vu2cpl-shack/uibuilder/.config/sioMiddleware.js
+```
+
+Test of the code: `node dashboard_login.test.js`. Pages that were open during the restart need one refresh.
+
 ---
 
 ## Step 5 — GitHub SSH key + clone the project

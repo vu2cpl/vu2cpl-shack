@@ -1819,6 +1819,7 @@ Pi-side scripts already in this repo (canonical paths shown):
 | `enable_file_context.sh` | `/home/vu2cpl/enable_file_context.sh` | One-time idempotent settings.js patcher to enable Node-RED `localfilesystem` context store |
 | `flows_guard.py` | run in-place from the repo (user crontab `--cron` every minute + `.git/hooks/pre-commit` on Pi and Mac clones) | Stale-tab wipe tripwire (critical rule #7) — blocks committing a structurally wiped flows.json; Telegram-alerts within 60 s of a live wipe |
 | `flows_guard_middleware.js` | required in-place from the repo by `httpAdminMiddleware` in `~/.node-red/settings.js` | Server-side deploy rejection (critical rule #7) — 400-rejects any `POST /flows` failing the flows_guard invariants before it's written |
+| `dashboard_login.js` | required in-place from the repo by `httpNodeAuth` and `ui.ioMiddleware` in `~/.node-red/settings.js`, and by `uibuilder/.config/sioMiddleware.js` | Dashboard login for pages **and** Socket.IO live data (2026-12-25). User and hash stay in settings.js. Without it the sockets are open to anyone; if the file is missing Node-RED will not start, so do not move it. |
 
 For a full from-scratch rebuild of this Pi (blank SD card → working
 shack), see [`REBUILD_PI.md`](REBUILD_PI.md). For onboarding a

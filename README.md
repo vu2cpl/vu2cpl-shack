@@ -456,6 +456,7 @@ comes from VU2PTT's Skimmer Calibration tracker.
 ├── (moved 2026-10-27)              Deye inverter / grid-voltage / load-monitor scripts → vu2cpl/power-management (private)
 ├── monitor_redpitaya.sh             Fleet telemetry variant for the Red Pitaya (Alpine/BusyBox, Zynq XADC temp)
 ├── flows_guard.py                   Stale-tab wipe tripwire (git pre-commit hook + 1-min cron w/ Telegram alert)
+├── dashboard_login.js               Login for dashboard pages + live data sockets (settings.js, sioMiddleware.js)
 ├── flows_guard_middleware.js        Server-side deploy rejection (httpAdminMiddleware in settings.js)
 ├── power_spe_on.py                  SPE amp FTDI DTR/RTS power-on helper
 ├── enable_file_context.sh           One-shot Node-RED file context store enabler

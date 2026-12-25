@@ -10,6 +10,14 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-25
 
+### Dashboard login now also covers the live data (`dashboard_login.js`)
+
+Node-RED's `httpNodeAuth` protects pages and endpoints only. The Socket.IO connections of uibuilder (`/shack`) and
+node-red-dashboard (`/ui`) answered without a login. Found while adding OY's login; Manoj: "Yes, close it". The same user
+and password now guard both: `dashboard_login.js` is used by `httpNodeAuth` and `ui.ioMiddleware` in `settings.js` and by
+`uibuilder/.config/sioMiddleware.js` (gitignored). A page opened with the password gets a signed 30-day cookie that the
+socket accepts. **Forks and other copies of this dashboard need the same change:** REBUILD_PI.md, "Login for the live data".
+
 ### Router card: visitors from the internet (v71)
 
 Manoj: "it doesnt have the data used etc??" The card now lists who from the internet is connected to the public

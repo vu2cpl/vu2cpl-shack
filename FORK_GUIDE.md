@@ -313,6 +313,7 @@ bottom of this guide.
    # Find these 3 places and paste your hash:
    #   adminAuth.users[0].password
    #   httpNodeAuth.pass
+   #     (then also REBUILD_PI.md "Login for the live data", or the live data stays open)
    #   ui.auth.users[0].password
    sudo systemctl restart nodered
    ```
@@ -822,7 +823,7 @@ node-red admin hash-pw
 ```
 Paste into 3 places in `~/.node-red/settings.js`:
 - `adminAuth.users[0].password` (editor login)
-- `httpNodeAuth.pass` (HTTP endpoint protection)
+- `httpNodeAuth.pass` (HTTP endpoint protection); it does not cover the live data, so also do REBUILD_PI.md "Login for the live data"
 - `ui.auth.users[0].password` (D1 `/ui` dashboard)
 
 Restart:
