@@ -31,8 +31,10 @@ firewall rules: `vlan-setup` repo, `MIGRATION-PLAN.md` "VPN design".
 | 80 | TCP | `.109:8880` | Caddy, Let's Encrypt HTTP challenge for the `vu2cpl.ddns.net` certificate (1880, 7374, 7580, 8873). `.109:8880` is open only while it renews. Keep it (`ubersdr-box` README) |
 | 1880 | TCP+UDP | `.109:11880` | Node-RED dashboards over HTTPS: Caddy → `.169:1880` (since 2026-12-26) |
 | 4991–4995 | TCP+UDP | `.148:4991–4995` | FlexRadio SmartLink |
+| 7303 | TCP+UDP | `.109:7303` | UberSDR skimmer add-on, spots over telnet |
 | 7374 | TCP+UDP | `.109:17374` | Meridian web UI over HTTPS: Caddy → `.109:7374` (since 2026-12-26) |
 | 7550 | TCP+UDP | `.109:7550` | Meridian DX-cluster telnet (`vu2cpl.ddns.net:7550`). Node-RED's RBN and DXCC tabs reach it this way by hairpin NAT |
+| 7575 | TCP+UDP | `.109:7575` | DXCA telnet cluster server |
 | 7580 | TCP+UDP | `.109:17580` | DXCA web GUI over HTTPS: Caddy → `.109:7580` (since 2026-12-26) |
 | 8073 | TCP+UDP | `.109:8073` | UberSDR (HF, RX888) |
 | 8873 | TCP+UDP | `.109:8873` | OpenWebRX+ (VHF) over HTTPS |
@@ -69,6 +71,7 @@ firewall rules: `vlan-setup` repo, `MIGRATION-PLAN.md` "VPN design".
 | 22 | TCP | SSH |
 | 80, 443 | TCP (443 also UDP) | Caddy (`caddy` container) |
 | 7300 | TCP | Meridian RBN-compatible telnet feed |
+| 7303 | TCP | UberSDR skimmer add-on (`skimmer` container), spots over telnet |
 | 7364 | TCP | Meridian REST API |
 | 7374 | TCP | Meridian web UI + same-origin API |
 | 7550 | TCP | Meridian DX-cluster telnet (uploads as VU2CPL-88) |
@@ -217,7 +220,7 @@ Same entries as sections 1–8, one row per app and port. `WAN forward` = the Un
 | DXCA | 2335 | UDP | UberSDR box `.109` | decoder input: WSJT-X |
 | DXCA | 2336 | UDP | UberSDR box `.109` | decoder input: UberSDR |
 | DXCA | 2337 | UDP | UberSDR box `.109` | decoder input: SDR-Control (IC-705) |
-| DXCA | 7575 | TCP | UberSDR box `.109` | telnet cluster server |
+| DXCA | 7575 | TCP | UberSDR box `.109`, WAN forward | telnet cluster server |
 | DXCA | 7580 | TCP | UberSDR box `.109` | web GUI (internet: Caddy 17580) |
 | FlexRadio | 4991 | UDP | FlexRadio `.148` | VITA-49 streams to the client |
 | FlexRadio | 4992 | TCP | FlexRadio `.148` | SmartSDR API |
@@ -267,6 +270,7 @@ Same entries as sections 1–8, one row per app and port. `WAN forward` = the Un
 | SSH | 22 | TCP | noderedpi4 `.169`, UberSDR box `.109`, other Linux hosts |  |
 | UberSDR | 1024–1029 | UDP | UberSDR box `.109` | HPSDR bridge |
 | UberSDR | 1234 | TCP | UberSDR box `.109` | rtl_tcp server |
+| UberSDR | 7303 | TCP | UberSDR box `.109`, WAN forward | skimmer add-on, spots over telnet |
 | UberSDR | 8073 | TCP | UberSDR box `.109`, WAN forward | web (HF, RX888) + KiwiSDR emulation |
 | UberSDR | 8080 | TCP | UberSDR box `.109` | web + API; RX Hub connects here |
 | UberSDR | 8901 | TCP | UberSDR box `.109`, WAN forward | public page "VU2CPL WebSDR" |
@@ -321,12 +325,13 @@ Same entries, sorted by port number (a range sorts by its first port).
 | 7001 | TCP | Reverse Beacon Network | internet | outbound, one-off spot checks |
 | 7300 | TCP | DX cluster: VU24DX `vu24dx.ddns.net` | internet | outbound, RBN tab (VU24DX-1) |
 | 7300 | TCP | Meridian | UberSDR box `.109` | RBN-compatible telnet feed |
+| 7303 | TCP | UberSDR | UberSDR box `.109`, WAN forward | skimmer add-on, spots over telnet |
 | 7364 | TCP | Meridian | UberSDR box `.109` | REST API |
 | 7374 | TCP | Meridian | UberSDR box `.109` | web UI + same-origin API (internet: Caddy 17374) |
 | 7550 | TCP | DX cluster: VU2OY `vu2oy.ddns.net` | internet | outbound, RBN tab (VU2OY-9) + DXCC tab |
 | 7550 | TCP | Meridian | UberSDR box `.109`, WAN forward | DX-cluster telnet (`vu2cpl.ddns.net:7550`) |
 | 7551 | TCP | Meridian | UberSDR box `.109` | Local Users telnet |
-| 7575 | TCP | DXCA | UberSDR box `.109` | telnet cluster server |
+| 7575 | TCP | DXCA | UberSDR box `.109`, WAN forward | telnet cluster server |
 | 7580 | TCP | DXCA | UberSDR box `.109` | web GUI (internet: Caddy 17580) |
 | 7799 | TCP | rpi_agent | noderedpi4 `.169`, meridianpi5 `.164`, gpsntp `.158`, Pi 3B+ `.142` | reboot / shutdown |
 | 8000 | TCP | DX cluster: KIEL `db0sue.de` | internet | outbound, DXCC tab |
