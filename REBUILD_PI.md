@@ -400,6 +400,7 @@ echo 'module.exports = require("/home/vu2cpl/.node-red/projects/vu2cpl-shack/das
 ```
 
 Test of the code: `node dashboard_login.test.js`. Pages that were open during the restart need one refresh.
+A login lasts 30 days per browser and renews with use; a new password hash ends all of them.
 
 ---
 

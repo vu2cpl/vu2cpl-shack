@@ -89,7 +89,7 @@ Node-RED shack automation running on Raspberry Pi 4B. Controls and monitors:
 | Node-RED host | Raspberry Pi 4B, hostname `noderedpi4` |
 | SSH | `ssh vu2cpl@192.168.1.169` |
 | Flows file | `~/.node-red/projects/vu2cpl-shack/flows.json` |
-| Node-RED dashboard | `http://192.168.1.169:1880/ui` |
+| Node-RED dashboard | `http://192.168.1.169:1880/ui`; from the internet `https://vu2cpl.ddns.net:1880` through Caddy on `.109` (since 2026-12-26, `PORTS.md`) |
 | Node-RED editor | `http://192.168.1.169:1880` |
 | Port list | Every port the shack uses, the UniFi forwards, WireGuard and RustDesk ports: [`PORTS.md`](PORTS.md) (checked 2026-11-20) |
 | MQTT broker | Mosquitto @ `192.168.1.169:1883` (LAN only). **Auth required as of 2026-08-21** — anonymous disabled; accounts `iot`/`svc`/`nodered`/`ha` (plus `display`, since 2026-12-02 `rxswitch` for the RX antenna switch, and since 2026-12-11 the read-only `telegraf` for the monitoring NUC 192.168.1.211) with per-account ACL. See [`MQTT_AUTH.md`](MQTT_AUTH.md). Node-RED uses `nodered`; the Pi publishers (`monitor.sh`, chrony) use `svc`. |
@@ -1820,7 +1820,7 @@ Pi-side scripts already in this repo (canonical paths shown):
 | `enable_file_context.sh` | `/home/vu2cpl/enable_file_context.sh` | One-time idempotent settings.js patcher to enable Node-RED `localfilesystem` context store |
 | `flows_guard.py` | run in-place from the repo (user crontab `--cron` every minute + `.git/hooks/pre-commit` on Pi and Mac clones) | Stale-tab wipe tripwire (critical rule #7) — blocks committing a structurally wiped flows.json; Telegram-alerts within 60 s of a live wipe |
 | `flows_guard_middleware.js` | required in-place from the repo by `httpAdminMiddleware` in `~/.node-red/settings.js` | Server-side deploy rejection (critical rule #7) — 400-rejects any `POST /flows` failing the flows_guard invariants before it's written |
-| `dashboard_login.js` | required in-place from the repo by `httpNodeAuth` and `ui.ioMiddleware` in `~/.node-red/settings.js`, and by `uibuilder/.config/sioMiddleware.js` | Dashboard login for pages **and** Socket.IO live data (2026-12-25). User and hash stay in settings.js. Without it the sockets are open to anyone; if the file is missing Node-RED will not start, so do not move it. |
+| `dashboard_login.js` | required in-place from the repo by `httpNodeAuth` and `ui.ioMiddleware` in `~/.node-red/settings.js`, and by `uibuilder/.config/sioMiddleware.js` | Dashboard login for pages **and** Socket.IO live data (2026-12-25). One password entry lasts 30 days per browser (signed cookie, renewed by use, 2026-12-26). User and hash stay in settings.js. Without it the sockets are open to anyone; if the file is missing Node-RED will not start, so do not move it. |
 
 For a full from-scratch rebuild of this Pi (blank SD card → working
 shack), see [`REBUILD_PI.md`](REBUILD_PI.md). For onboarding a

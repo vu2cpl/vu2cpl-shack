@@ -10,6 +10,15 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ## 2026-12-26
 
+### A dashboard login lasts 30 days per browser
+
+Phone browsers forget a Basic password when the tab closes, so `/shack` asked for it on every visit. `dashboard_login.js`
+already set a signed cookie for the live-data sockets; that cookie now opens the pages too. 30 days, renewed by use once
+half of it is gone, so opening the page every two weeks is enough. A new password still logs every browser out. The cookie
+is renamed (`shack_login`), so the socket-only ones handed out since 2026-12-25 open nothing and each browser asks once more. It
+is separate per address (`vu2cpl.ddns.net`, `192.168.1.169`). `SameSite=Lax` keeps other websites from using it for a POST or
+a socket. The editor's own login is unchanged. VU2OY's dashboard got the same change.
+
 ### Dashboards from the internet are https
 
 Manoj: a phone should not ask for the dashboard password every time. Step one is https, since a saved login should not
