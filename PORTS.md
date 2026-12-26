@@ -28,11 +28,12 @@ firewall rules: `vlan-setup` repo, `MIGRATION-PLAN.md` "VPN design".
 
 | WAN port | Proto | Forwarded to | What |
 |----------|-------|--------------|------|
-| 80 | TCP | `.109:8880` | Caddy, Let's Encrypt HTTP challenge for the OpenWebRX+ certificate. `.109:8880` is open only while a certificate renews. Keep it (`ubersdr-box` README) |
+| 80 | TCP | `.109:8880` | Caddy, Let's Encrypt HTTP challenge for the `vu2cpl.ddns.net` certificate (1880, 7374, 7580, 8873). `.109:8880` is open only while it renews. Keep it (`ubersdr-box` README) |
+| 1880 | TCP+UDP | `.109:11880` | Node-RED dashboards over HTTPS: Caddy → `.169:1880` (since 2026-12-26) |
 | 4991–4995 | TCP+UDP | `.148:4991–4995` | FlexRadio SmartLink |
-| 7374 | TCP+UDP | `.109:7374` | Meridian web UI |
+| 7374 | TCP+UDP | `.109:17374` | Meridian web UI over HTTPS: Caddy → `.109:7374` (since 2026-12-26) |
 | 7550 | TCP+UDP | `.109:7550` | Meridian DX-cluster telnet (`vu2cpl.ddns.net:7550`). Node-RED's RBN and DXCC tabs reach it this way by hairpin NAT |
-| 7580 | TCP+UDP | `.109:7580` | DXCA web GUI (pointed at `.169` until 2026-11-20, when Manoj fixed it) |
+| 7580 | TCP+UDP | `.109:17580` | DXCA web GUI over HTTPS: Caddy → `.109:7580` (since 2026-12-26) |
 | 8073 | TCP+UDP | `.109:8073` | UberSDR (HF, RX888) |
 | 8873 | TCP+UDP | `.109:8873` | OpenWebRX+ (VHF) over HTTPS |
 | 8901 | TCP+UDP | `.109:8901` | UberSDR public page "VU2CPL WebSDR" |
@@ -81,6 +82,7 @@ firewall rules: `vlan-setup` repo, `MIGRATION-PLAN.md` "VPN design".
 | 8873 | TCP | OpenWebRX+ public HTTPS (`openwebrx-caddy`, host networking) |
 | 8874 | TCP | OpenWebRX+ itself (LAN admin at `/settings`) |
 | 8880 | TCP | `openwebrx-caddy` ACME HTTP challenge, open only during a renewal |
+| 11880, 17374, 17580 | TCP | `openwebrx-caddy`: public HTTPS for Node-RED, Meridian and DXCA. The LAN uses 1880, 7374 and 7580 directly |
 | 1073 | TCP | codecserver (OpenWebRX+ digital voice) |
 | 8086 | TCP | Wavelog (trial) |
 | 2029 | TCP | `openwebrx-caddy` admin API, localhost only |
@@ -199,6 +201,9 @@ Same entries as sections 1–8, one row per app and port. `WAN forward` = the Un
 | Caddy (`openwebrx-caddy`) | 2029 | TCP | UberSDR box `.109` | admin API, localhost only |
 | Caddy (`openwebrx-caddy`) | 8873 | TCP | UberSDR box `.109`, WAN forward | OpenWebRX+ public HTTPS |
 | Caddy (`openwebrx-caddy`) | 8880 | TCP | UberSDR box `.109` | ACME challenge, open only during a renewal |
+| Caddy (`openwebrx-caddy`) | 11880 | TCP | UberSDR box `.109`, WAN forward from 1880 | Node-RED public HTTPS |
+| Caddy (`openwebrx-caddy`) | 17374 | TCP | UberSDR box `.109`, WAN forward from 7374 | Meridian public HTTPS |
+| Caddy (`openwebrx-caddy`) | 17580 | TCP | UberSDR box `.109`, WAN forward from 7580 | DXCA public HTTPS |
 | chrony | 323 | UDP | UberSDR box `.109` | command port, localhost only |
 | codecserver | 1073 | TCP | UberSDR box `.109` | OpenWebRX+ digital voice |
 | CUPS | 631 | TCP | noderedpi4 `.169` | localhost only, OS default |
@@ -213,7 +218,7 @@ Same entries as sections 1–8, one row per app and port. `WAN forward` = the Un
 | DXCA | 2336 | UDP | UberSDR box `.109` | decoder input: UberSDR |
 | DXCA | 2337 | UDP | UberSDR box `.109` | decoder input: SDR-Control (IC-705) |
 | DXCA | 7575 | TCP | UberSDR box `.109` | telnet cluster server |
-| DXCA | 7580 | TCP | UberSDR box `.109`, WAN forward | web GUI |
+| DXCA | 7580 | TCP | UberSDR box `.109` | web GUI (internet: Caddy 17580) |
 | FlexRadio | 4991 | UDP | FlexRadio `.148` | VITA-49 streams to the client |
 | FlexRadio | 4992 | TCP | FlexRadio `.148` | SmartSDR API |
 | FlexRadio | 4992 | UDP | FlexRadio `.148` | discovery broadcast (LAN only) |
@@ -229,7 +234,7 @@ Same entries as sections 1–8, one row per app and port. `WAN forward` = the Un
 | mDNS (avahi) | 5353 | UDP | all hosts |  |
 | Meridian | 7300 | TCP | UberSDR box `.109` | RBN-compatible telnet feed |
 | Meridian | 7364 | TCP | UberSDR box `.109` | REST API |
-| Meridian | 7374 | TCP | UberSDR box `.109`, WAN forward | web UI + same-origin API |
+| Meridian | 7374 | TCP | UberSDR box `.109` | web UI + same-origin API (internet: Caddy 17374) |
 | Meridian | 7550 | TCP | UberSDR box `.109`, WAN forward | DX-cluster telnet (`vu2cpl.ddns.net:7550`) |
 | Meridian | 7551 | TCP | UberSDR box `.109` | Local Users telnet |
 | Mosquitto (MQTT) | 1883 | TCP | noderedpi4 `.169` | auth required |
@@ -317,12 +322,12 @@ Same entries, sorted by port number (a range sorts by its first port).
 | 7300 | TCP | DX cluster: VU24DX `vu24dx.ddns.net` | internet | outbound, RBN tab (VU24DX-1) |
 | 7300 | TCP | Meridian | UberSDR box `.109` | RBN-compatible telnet feed |
 | 7364 | TCP | Meridian | UberSDR box `.109` | REST API |
-| 7374 | TCP | Meridian | UberSDR box `.109`, WAN forward | web UI + same-origin API |
+| 7374 | TCP | Meridian | UberSDR box `.109` | web UI + same-origin API (internet: Caddy 17374) |
 | 7550 | TCP | DX cluster: VU2OY `vu2oy.ddns.net` | internet | outbound, RBN tab (VU2OY-9) + DXCC tab |
 | 7550 | TCP | Meridian | UberSDR box `.109`, WAN forward | DX-cluster telnet (`vu2cpl.ddns.net:7550`) |
 | 7551 | TCP | Meridian | UberSDR box `.109` | Local Users telnet |
 | 7575 | TCP | DXCA | UberSDR box `.109` | telnet cluster server |
-| 7580 | TCP | DXCA | UberSDR box `.109`, WAN forward | web GUI |
+| 7580 | TCP | DXCA | UberSDR box `.109` | web GUI (internet: Caddy 17580) |
 | 7799 | TCP | rpi_agent | noderedpi4 `.169`, meridianpi5 `.164`, gpsntp `.158`, Pi 3B+ `.142` | reboot / shutdown |
 | 8000 | TCP | DX cluster: KIEL `db0sue.de` | internet | outbound, DXCC tab |
 | 8073 | TCP | UberSDR | UberSDR box `.109`, WAN forward | web (HF, RX888) + KiwiSDR emulation |
@@ -347,6 +352,9 @@ Same entries, sorted by port number (a range sorts by its first port).
 | 9900 | TCP | restic rest-server | NAS `.101` | append-only |
 | 9901 | TCP | restic rest-server | NAS `.101` | for the Mac |
 | 10201 | UDP | Smarteefi | Smarteefi boards (IoT VLAN) | poll and switch (unicast from HA) |
+| 11880 | TCP | Caddy (`openwebrx-caddy`) | UberSDR box `.109`, WAN forward from 1880 | Node-RED public HTTPS |
+| 17374 | TCP | Caddy (`openwebrx-caddy`) | UberSDR box `.109`, WAN forward from 7374 | Meridian public HTTPS |
+| 17580 | TCP | Caddy (`openwebrx-caddy`) | UberSDR box `.109`, WAN forward from 7580 | DXCA public HTTPS |
 | 21115 | TCP | RustDesk server | Oracle VM | NAT type test |
 | 21116 | TCP+UDP | RustDesk server | Oracle VM | ID / rendezvous |
 | 21117 | TCP | RustDesk server | Oracle VM | relay |

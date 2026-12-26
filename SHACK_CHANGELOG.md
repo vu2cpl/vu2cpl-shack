@@ -8,6 +8,19 @@ For the umbrella overview of every subsystem in this repo, see `README.md`.
 
 ---
 
+## 2026-12-26
+
+### Dashboards from the internet are https
+
+Manoj: a phone should not ask for the dashboard password every time. Step one is https, since a saved login should not
+travel in the clear. `https://vu2cpl.ddns.net:1880/shack/` (and `/ui`, the editor) now goes through Caddy on `.109`
+(UniFi 1880 → `.109:11880` → `.169:1880`); DXCA 7580 and Meridian 7374 likewise. Old `http://` links redirect. At home
+`http://192.168.1.169:1880` is unchanged and does not pass Caddy; from the internet the dashboards need `.109` up. Setup:
+`ubersdr-box` README "HTTPS for the VHF receiver"; ports: `PORTS.md`. Tested from another internet connection: pages 401 and both
+live-data sockets "login needed" without the login.
+
+---
+
 ## 2026-12-25
 
 ### Build number always shown in the top bar (v74)
